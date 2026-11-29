@@ -177,6 +177,26 @@ let
           from = "(actions[0].text || I18n.tr(";
           to = ''((actions[0].identifier === "default" ? "" : actions[0].text) || I18n.tr('';
         }
+        {
+          # Clicking the island's notification face did nothing; only its
+          # Open button invoked the action. A MouseArea behind the content
+          # (declared first, so the close/Dismiss/Open buttons stay on top)
+          # makes a click anywhere else do what Open does. Paired with
+          # focus_on_activate in hyprland.lua, that jumps to the app's window.
+          file = "share/quickshell/dms/Modules/DIsland/Activities/NotificationExpanded.qml";
+          from = "    required property var notificationModel\n";
+          to = lib.concatStringsSep "\n" [
+            "    required property var notificationModel"
+            ""
+            "    MouseArea {"
+            "        anchors.fill: parent"
+            "        enabled: root.notificationModel.hasAction"
+            "        cursorShape: Qt.PointingHandCursor"
+            "        onClicked: root.notificationModel.activate()"
+            "    }"
+            ""
+          ];
+        }
       ]
       ++ [
         {

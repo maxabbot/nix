@@ -229,6 +229,12 @@ the site:
 - Spring damping 48 (critically damped; DMS's 37 overshoots), and Chrome's
   "Activate" default-action button relabelled "Open" (`NotificationCard.qml`,
   `IslandNotificationSource.qml`).
+- **Click a notification to open it.** Only the island's Open button invoked
+  the action; a MouseArea behind the face (`NotificationExpanded.qml`) makes a
+  click anywhere else do the same. The jump to the app's window and workspace
+  comes from `focus_on_activate` in `hyprland.lua`, set for the apps that
+  notify (kitty, Chrome and its PWAs, Firefox, Slack, Discord) — without it
+  Hyprland turns the app's focus request into an urgency hint.
 
 - **One island per event.** Every output's bar hosts its own island, and each
   showed its own copy of a notification or OSD (as DMS's standalone popups did
