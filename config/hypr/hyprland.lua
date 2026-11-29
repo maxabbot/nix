@@ -403,8 +403,25 @@ hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("[workspace 4 silent] kitty 
 -- window.close, not window.kill: kill SIGKILLs the window's PID, taking every
 -- window of a single-process app (Chrome, kitty) down with it.
 hl.bind(mainMod .. " + Q",         hl.dsp.window.close(),                                             { description = "Close window" })
-hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen(),                                        { description = "Fullscreen" })
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ client = 0, internal = 3 }),      { description = "Fullscreen (fake)" })
+-- Browsers get fake fullscreen even on Super+F: told they're fullscreen they
+-- hide their tabs and toolbar, which is never what this key is for. Their
+-- own F11 / a video's fullscreen button still go fully fullscreen. Chrome's
+-- PWA windows (chrome-<site>-Default) count as browsers.
+local function isBrowser(class)
+    return class == "firefox" or class == "google-chrome" or (class or ""):match("^chrome%-") ~= nil
+end
+local function fullscreenKeepBrowserUi()
+    local win = hl.get_active_window()
+    if win and isBrowser(win.class) then
+        hl.dispatch(hl.dsp.window.fullscreen_state({ client = 0, internal = 3 }))
+    else
+        hl.dispatch(hl.dsp.window.fullscreen())
+    end
+end
+hl.bind(mainMod .. " + F",         fullscreenKeepBrowserUi,                                           { description = "Fullscreen (browsers keep their UI)" })
+-- Maximise: fill the work area but keep the DMS bar, and don't tell the app
+-- (internal 1 = maximised, client 0 = normal), so nothing hides its UI.
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ client = 0, internal = 1 }),      { description = "Maximise" })
 hl.bind(mainMod .. " + Space",     hl.dsp.window.float({ action = "toggle" }),                        { description = "Toggle float" })
 hl.bind(mainMod .. " + P",         hl.dsp.window.pseudo(),                                            { description = "Pseudo tile" })
 hl.bind(mainMod .. " + J",         hl.dsp.layout("togglesplit"),                                      { description = "Toggle split" })

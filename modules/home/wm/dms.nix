@@ -93,6 +93,47 @@ let
         # DMS's own monitor-off timeouts call them, and those are 0 (off) —
         # hypridle owns screen blanking here.
       ]
+      # The keybinds viewer (Super+/, the Control Center tile) draws modifiers
+      # and a few keys as Mac glyphs (⌘ ⇧ ⌃ ⌥ ⏎ ⇥ ⌫ ␣ ⇞ ⇟); spell them out to
+      # match SHORTCUTS.md. Arrows, Esc and the media icons stay as they are.
+      ++
+        lib.mapAttrsToList
+          (key: v: {
+            file = "share/quickshell/dms/Common/KeyUtils.js";
+            from = ''"${key}": "${v.from}",'';
+            to = ''"${key}": "${v.to}",'';
+          })
+          (
+            let
+              m = from: to: { inherit from to; };
+            in
+            {
+              shift = m "⇧" "Shift";
+              ctrl = m "⌃" "Ctrl";
+              control = m "⌃" "Ctrl";
+              alt = m "⌥" "Alt";
+              super = m "⌘" "Super";
+              meta = m "⌘" "Super";
+              win = m "⌘" "Super";
+              shift_l = m "⇧ L" "Left Shift";
+              shift_r = m "⇧ R" "Right Shift";
+              control_l = m "⌃ L" "Left Ctrl";
+              control_r = m "⌃ R" "Right Ctrl";
+              alt_l = m "⌥ L" "Left Alt";
+              alt_r = m "⌥ R" "Right Alt";
+              super_l = m "⌘ L" "Left Super";
+              super_r = m "⌘ R" "Right Super";
+              return = m "⏎" "Enter";
+              enter = m "⏎" "Enter";
+              tab = m "⇥" "Tab";
+              backspace = m "⌫" "Backspace";
+              space = m "␣" "Space";
+              page_up = m "⇞" "PgUp";
+              pageup = m "⇞" "PgUp";
+              page_down = m "⇟" "PgDn";
+              pagedown = m "⇟" "PgDn";
+            }
+          )
       # The idle inhibitor's icon used to be a motion sensor and was patched to
       # coffee cups here; DMS 2.1 draws `local_cafe` itself (filled while
       # inhibiting), so those patches are gone.

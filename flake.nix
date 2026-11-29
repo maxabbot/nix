@@ -302,6 +302,7 @@
           ];
           hmArgs = {
             compositor = "hyprland";
+            wallpaper = ./config/wallpapers/mountains-2.png;
             # 2.8K 120 Hz internal panel at 2x. kanshi's internal output, mode
             # and scale default to this string, so its "undocked" profile
             # matches the static Hyprland declaration and there's no scale flash
