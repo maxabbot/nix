@@ -96,7 +96,6 @@ in
       v4l-utils
       cameractrls-gtk4 # live UVC webcam controls (GTK) — framework persists its picks via udev
       cheese
-      spotify
       stremio-linux-shell
       qbittorrent
       # Pre-alpha. From unstable: 26.05's snapshot is marked insecure (CVE-2026-58592)

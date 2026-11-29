@@ -21,6 +21,8 @@
     ./desktop.nix
     ./lan-mouse.nix
     ./packages.nix
+    ./spicetify.nix
+    ./discord.nix
     ./terminal-toys.nix
     ./tui-themes.nix
     inputs.nix-index-database.homeModules.nix-index

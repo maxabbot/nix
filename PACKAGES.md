@@ -66,7 +66,7 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 | Rnote | Handwritten notes / annotation |
 | imv | Image viewer (MIME default for images) |
 | FreeTube | YouTube client |
-| Spotify | Music |
+| Spotify | Music — patched by Spicetify (`home/max/spicetify.nix`): Gruvbox theme, Full App Display, Shuffle+, vim keys, Hide Podcasts, Lyrics Plus, CSS snippets |
 | Stremio | Streaming |
 | qBittorrent | Torrents |
 | Cheese | Webcam |
@@ -87,7 +87,7 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 | App | Purpose |
 |-----|---------|
 | Slack | Work chat |
-| Discord | Community chat |
+| Discord | Community chat — with Vencord via Nixcord (`home/max/discord.nix`): Stylix theme, ClearURLs, Spotify Controls, image zoom, translate, … |
 | Zoom | Video calls |
 
 ---

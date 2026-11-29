@@ -74,6 +74,29 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
+    # Spicetify (home/max/spicetify.nix): patches the Spotify client with a
+    # palette theme, extensions and custom apps at build time. Follows our
+    # nixpkgs, so it wraps the same unfree spotify package we'd install anyway.
+    spicetify-nix = {
+      url = "github:Gerg-L/spicetify-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Nixcord (home/max/discord.nix): Discord with Vencord, plugins and
+    # settings declared in Nix. It packages Discord itself (pinned upstream
+    # build, bundled Electron), so `nix flake update nixcord` is the Discord
+    # update. Its package-set inputs only feed its standalone packages and CI;
+    # the HM module builds with ours.
+    nixcord = {
+      url = "github:4evy/nixcord";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        nixpkgs-packages.follows = "nixpkgs-unstable";
+        nixpkgs-ci.follows = "nixpkgs-unstable";
+        home-manager.follows = "home-manager";
+      };
+    };
+
     # DMS plugin registry — only its nix/default.nix package set is used
     # (pinned revs + hashes per plugin; see modules/home/wm/dms-plugins.nix).
     # flake = false so its own nixpkgs input isn't pulled in.
