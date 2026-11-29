@@ -25,8 +25,11 @@
   # could reach *every* UDP port (KDE Connect, Syncthing, lan-mouse — all
   # tailnet-only on the laptop) just by sending from port 5353. mDNS replies
   # to Chrome's port-5353 socket don't need this rule: Avahi opens 5353.
+  # The `-m udp` must stay ahead of `-m multiport`: iptables hands an option to
+  # the most recently loaded match, so a --dport after multiport becomes
+  # multiport's --dports and the rule is rejected (sports + dports together).
   networking.firewall.extraCommands = ''
-    iptables -A nixos-fw -p udp -m multiport --sports 1900,5353 --dport 32768:60999 \
+    iptables -A nixos-fw -p udp -m udp --dport 32768:60999 -m multiport --sports 1900,5353 \
       -s 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16 -j nixos-fw-accept
   '';
 }
