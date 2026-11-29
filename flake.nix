@@ -23,24 +23,16 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      # Its HM module builds on home-manager's mkFirefoxModule; use ours.
-      inputs.home-manager.follows = "home-manager";
-    };
-
     # Signed Firefox extensions as packages (modules/home/firefox.nix).
     firefox-addons = {
       url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Tracks master, with its version check suppressed in stylix.nix. Not
-    # release-26.05: that branch's Zen target has no opacity support (master's
-    # opacityHex), so its userChrome paints Zen solid and the translucency in
-    # modules/home/zen.nix is lost (checked 2026-10-27, still true 2026-11-26).
-    # Re-check when the next release branch is cut.
+    # Tracks master, with its version check suppressed in stylix.nix. It was
+    # kept off release-26.05 because that branch's Zen target had no opacity
+    # support; Zen is gone (2026-11-29), so pinning release-26.05 only waits on
+    # a build check of the targets in use (TODO.md, "Pin Stylix").
     stylix = {
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -167,13 +159,9 @@
         lanMouse = {
           enable = false;
         };
-        # Zen profile directory (modules/home/zen.nix). Zen names it randomly on
-        # first run, so hosts with an existing profile point at theirs.
-        zen = {
-          profilePath = "default";
-        };
-        # Same idea for Thunderbird (modules/home/thunderbird.nix), whose HM
-        # module names the profile directory after the profile.
+        # Thunderbird profile directory (modules/home/thunderbird.nix), whose HM
+        # module names it after the profile; hosts with an existing profile
+        # point at theirs.
         thunderbird = {
           profileName = "default";
         };
@@ -296,7 +284,6 @@
               ips = [ "100.87.132.94" ];
               activateOnStartup = true;
             };
-            zen.profilePath = "alhlpwpr.Default Profile";
             thunderbird.profileName = "4z8l4vef.default";
           };
         };

@@ -51,7 +51,7 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 
 | App | Purpose |
 |-----|---------|
-| Zen Browser | Primary browser |
+| Firefox | Browser (`modules/home/firefox.nix`) |
 | Thunderbird | Email |
 | Element | Matrix chat |
 | Obsidian | Notes |

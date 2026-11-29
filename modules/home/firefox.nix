@@ -1,17 +1,16 @@
-# modules/home/firefox.nix — Firefox, the default browser (links, Super+B,
-# $BROWSER — set in theme.nix and wm/hyprland.nix). Zen (zen.nix) is still
-# installed alongside it.
+# modules/home/firefox.nix — Firefox, the browser (links, Super+B, $BROWSER —
+# set in theme.nix and wm/hyprland.nix). It replaced Zen on 2026-11-26.
 #
 # Native vertical tabs that expand on hover below Firefox's stock, always-shown
 # nav bar, and Gruvbox Material chrome from the
 # palette. Stylix's target supplies fonts and reader mode only; the colours
 # live in userChrome (as thunderbird.nix does). The chrome is opaque, unlike
-# Zen/kitty: Firefox forces the hover-expanded sidebar opaque because it
+# kitty: Firefox forces the hover-expanded sidebar opaque because it
 # animates over the page, and a translucent window made that animation leave
 # stale frames. Blank and new-tab pages get the palette's background.
 #
-# HM names the profile directory after the profile, so unlike Zen there's no
-# per-host path. Extensions come from the firefox-addons flake; their own
+# HM names the profile directory after the profile, so there's no per-host
+# path. Extensions come from the firefox-addons flake; their own
 # state (Bitwarden login, Dark Reader site list) stays in the profile.
 {
   lib,

@@ -135,7 +135,6 @@ in
 
         # App shortcuts
         zed = "zeditor";
-        zen = "zen-beta";
         chrome = "google-chrome-stable";
 
         # Ambient / weather (no install — hits wttr.in)

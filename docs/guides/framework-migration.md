@@ -41,8 +41,8 @@ powersave specialisation, fingerprint login, kanshi docking.
    Raspberry Pi SD image from the framework.
 2. `sops` / `age` packages: only home-desktop holds the admin age key.
    Intentional.
-3. Zen / Thunderbird profile names: the framework uses the defaults, so it
-   starts with empty profiles.
+3. Thunderbird profile name: the framework uses the default, so it starts
+   with an empty profile.
 
 ---
 
@@ -123,7 +123,7 @@ committed to a shared repo, which needs rotating, not moving.
 - Work VPN client: no Nix config yet (e.g. `openfortivpn`, or a NetworkManager VPN
   plugin).
 - Password manager, Tailscale, Obsidian Sync (`Open folder as vault`, then log
-  in and pick the remote vault), Zen sync, Chrome (the PWAs need it), Moonlight
+  in and pick the remote vault), Firefox Sync, Chrome (the PWAs need it), Moonlight
   pairing, Solaar pairing, `fprintd-enroll`.
 - Work OneDrive: not through `onedriver`. The work tenant doesn't let users
   consent to third-party apps ("Need admin approval"), and rclone or
@@ -173,7 +173,7 @@ What works where:
 
 | Task | On the framework |
 |---|---|
-| Viewing and sharing published reports | Works in the browser (Zen or Chrome) |
+| Viewing and sharing published reports | Works in the browser (Firefox or Chrome) |
 | Editing a report that's already published | Works in the browser (Power BI service). The editor is capable, but behind Desktop for modelling and some formatting |
 | Editing PBIR report files (`pbi-cli` report, visuals, pages, themes, filters skills) | Works. PBIR is a folder of JSON, so scaffold, validate and edit work anywhere |
 | Editing TMDL model files as text | Works as text and git. Nothing validates them without a Tabular engine |
