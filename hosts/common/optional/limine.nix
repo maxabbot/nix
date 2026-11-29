@@ -13,7 +13,12 @@
 #   3. Set `boot.loader.limine.secureBoot.enable = true` in that host's file and
 #      rebuild — Limine signs itself with the sbctl keys.
 #   4. Leave Setup Mode and turn Secure Boot on; `sbctl status` confirms.
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   palette = import ../../../config/stylix/palette.nix;
   c = name: lib.removePrefix "#" palette.${name};
@@ -30,6 +35,19 @@ in
     # This only limits what the menu lists — generations still exist on disk
     # until garbage-collected (`nh clean all`).
     maxGenerations = 5;
+
+    # Fallback copy at the removable-media path. Limine is installed to
+    # EFI/limine and booted through an NVRAM entry (canTouchEfiVariables), and a
+    # BIOS flash or CMOS reset wipes that entry. The firmware then boots
+    # EFI/BOOT/BOOTX64.EFI, which held a stale systemd-boot from before the move
+    # to Limine. The path is relative to the ESP's limine/ folder, and the copy
+    # is rewritten on every install. Not efiInstallAsRemovable: that would make
+    # the fallback the *only* copy, and Windows (which shares home-desktop's
+    # ESP) can rewrite EFI/BOOT/BOOTX64.EFI. This copy isn't signed or
+    # config-enrolled, so once Secure Boot is on it won't boot, and the firmware
+    # falls through to the next entry.
+    additionalFiles."../efi/boot/BOOTX64.EFI" =
+      "${config.boot.loader.limine.package}/share/limine/BOOTX64.EFI";
 
     style = {
       wallpapers = [ "${pkgs.gruvbox-wallpapers}/rainbow-nix.png" ];
