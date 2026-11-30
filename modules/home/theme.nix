@@ -14,6 +14,79 @@
 }:
 let
   palette = import ../../config/stylix/palette.nix;
+  # Every type a default is declared for, grouped by app. Anything left out
+  # goes to whichever installed .desktop happens to claim it — which is how
+  # CSVs landed in Krita, archives in zathura's comic-book reader, and .docx
+  # in Calibre's ebook editor.
+  mimeDefaults = {
+    "dev.zed.Zed.desktop" = [
+      "text/plain"
+      "application/json"
+      "application/xml"
+      "text/xml"
+      "application/x-yaml"
+      "application/yaml"
+      "application/toml"
+      "text/x-python"
+      "text/x-csrc"
+      "text/x-chdr"
+      "text/x-log"
+    ];
+    # mdr in kitty — the entry is in home/max/packages.nix.
+    "mdr.desktop" = [
+      "text/markdown"
+      "text/x-markdown"
+    ];
+    "firefox.desktop" = [
+      "text/html"
+      "x-scheme-handler/http"
+      "x-scheme-handler/https"
+    ];
+    "org.pwmt.zathura.desktop" = [ "application/pdf" ];
+    "imv.desktop" = [
+      "image/png"
+      "image/jpeg"
+      "image/gif"
+      "image/svg+xml"
+      "image/webp"
+      "image/avif"
+      "image/bmp"
+      "image/tiff"
+      "image/heif"
+      "image/heic"
+    ];
+    "mpv.desktop" = [
+      "video/mp4"
+      "video/x-matroska"
+      "video/webm"
+      "audio/mpeg"
+      "audio/flac"
+    ];
+    "onlyoffice-desktopeditors.desktop" = [
+      # Krita's krita_csv.desktop (CSV as animation timing data) claims these.
+      "text/csv"
+      "text/tab-separated-values"
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      "application/msword"
+      "application/vnd.ms-excel"
+      "application/vnd.ms-powerpoint"
+      "application/vnd.oasis.opendocument.text"
+      "application/vnd.oasis.opendocument.spreadsheet"
+      "application/vnd.oasis.opendocument.presentation"
+      "application/rtf"
+    ];
+    "org.gnome.FileRoller.desktop" = [
+      "application/zip"
+      "application/x-tar"
+      "application/x-compressed-tar"
+      "application/gzip"
+      "application/x-7z-compressed"
+      "application/vnd.rar"
+    ];
+    "thunar.desktop" = [ "inode/directory" ];
+  };
   guiSessionVars = {
     QT_QPA_PLATFORM = "wayland;xcb";
     QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
@@ -100,23 +173,7 @@ in
     # ── XDG MIME defaults ─────────────────────────────────────────────────────────
     xdg.mimeApps = {
       enable = true;
-      defaultApplications = {
-        "text/plain" = [ "dev.zed.Zed.desktop" ];
-        "text/html" = [ "firefox.desktop" ];
-        "application/pdf" = [ "org.pwmt.zathura.desktop" ];
-        "image/png" = [ "imv.desktop" ];
-        "image/jpeg" = [ "imv.desktop" ];
-        "image/gif" = [ "imv.desktop" ];
-        "image/svg+xml" = [ "imv.desktop" ];
-        "video/mp4" = [ "mpv.desktop" ];
-        "video/x-matroska" = [ "mpv.desktop" ];
-        "video/webm" = [ "mpv.desktop" ];
-        "audio/mpeg" = [ "mpv.desktop" ];
-        "audio/flac" = [ "mpv.desktop" ];
-        "inode/directory" = [ "thunar.desktop" ];
-        "x-scheme-handler/http" = [ "firefox.desktop" ];
-        "x-scheme-handler/https" = [ "firefox.desktop" ];
-      };
+      defaultApplications = lib.concatMapAttrs (app: types: lib.genAttrs types (_: [ app ])) mimeDefaults;
     };
   };
 }

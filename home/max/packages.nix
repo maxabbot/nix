@@ -20,8 +20,18 @@ in
   programs.nix-index-database.comma.enable = true;
 
   xdg = {
-    # Dwarf Fortress and Pinball ship no .desktop files
+    # Dwarf Fortress, Pinball and mdr ship no .desktop files
     desktopEntries = lib.mkIf gui {
+      # The Markdown default (modules/home/theme.nix). mdr is a terminal pager,
+      # so it opens in its own kitty window; hidden from the launcher since it
+      # needs a file to show.
+      mdr = {
+        name = "Markdown Viewer (mdr)";
+        exec = "kitty mdr %f";
+        icon = "text-markdown";
+        mimeType = [ "text/markdown" ];
+        noDisplay = true;
+      };
       dwarf-fortress = {
         name = "Dwarf Fortress";
         exec = "dwarf-fortress";
