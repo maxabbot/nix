@@ -33,9 +33,9 @@ custom.base.{enable, username, timezone, powerManagement, firewall, hashedPasswo
 | `expo.nix` | Android Studio, and opens Metro's port (8081/tcp) so a phone can load an Expo dev build (both hosts; LAN-wide on home-desktop, tailnet-only on framework — Metro serves app source). Toolchains stay in per-project flakes; adb USB access comes from systemd's uaccess rules |
 | `libvirt.nix` | libvirt / QEMU-KVM |
 | `winboat.nix` | WinBoat (Windows 11 guest, apps over RDP) for Power BI Desktop, on Podman — asserts `podman.nix`. `chattr +C` the install folder before first-run setup (framework only) |
-| `db-gui.nix` | DBeaver, Beekeeper, mycli, litecli |
+| `db-gui.nix` | Beekeeper Studio, DbGate (on trial), mycli, litecli, PostgreSQL 18 client tools (`psql`, `pg_dump`) |
 | `duckdb.nix` | DuckDB |
-| `cloud-tools.nix` | kubectl, helm, opentofu, AWS/Azure/GCP CLIs |
+| `cloud-tools.nix` | kubectl, helm, opentofu, AWS/Azure/GCP CLIs, SSM Session Manager plugin (`aws ssm start-session` tunnels) |
 | `productivity.nix` | Hyprland, the DMS greeter (unstable's `dux-greeter` module + package on greetd — DMS 2.1 split the greeter out of the shell, so 26.05's `dms-greeter` module is disabled; in its own Lua Hyprland; hosts append monitor/cursor lines to `compositor.customConfig`; its background is DMS's lock wallpaper), PipeWire, core desktop apps, syncthing. Syncthing: flake-authoritative (`overrideDevices`/`overrideFolders`, so GUI changes revert on rebuild), one folder `~/SyncDrive` shared with the homelab (hub, tailnet) and the workstations, every peer dialled by tailnet name with discovery, relays and UPnP off (its port is tailnet-only on the laptop, like KDE Connect's); each workstation's cert/key comes from `secrets/<hostname>.yaml` when that file exists (hosts without one generate their own), so device IDs survive a reinstall. Peers/folders are mirrored in the nixos-homelab repo — change both |
 | `stylix.nix` | Stylix theming (base16 Gruvbox Material, fonts, cursor) |
 | `creative-apps.nix` | GIMP, Inkscape, Krita; LMMS 1.3 (upstream AppImage via `lmms-appimage` flake input, not nixpkgs' stale 1.2.2) + Surge XT for LV2 synths |

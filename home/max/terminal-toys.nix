@@ -75,6 +75,26 @@ in
       };
 
   xdg.configFile = {
+    # Harlequin. Theme is a per-profile option, so the default profile exists
+    # just to carry it (`harlequin file.duckdb` uses it, still DuckDB). Textual's
+    # `gruvbox` is plain Gruvbox, not Material, but no custom-theme hook exists.
+    # Connection profiles point at libpq services (`~/.pg_service.conf`, local,
+    # never in this public repo) with passwords in `~/.pgpass`; `psql
+    # service=<name>` and pgcli use the same entries. Profiles from different
+    # Harlequin config files don't merge, so all of them live here.
+    "harlequin/config.toml".text = ''
+      default_profile = "local"
+
+      [profiles.local]
+      theme = "gruvbox"
+
+      # harlequin -P uat
+      [profiles.uat]
+      theme = "gruvbox"
+      adapter = "postgres"
+      conn_str = ["service=uat"]
+    '';
+
     # cava — Gruvbox Material Dark gradient
     "cava/config".text = ''
       [general]

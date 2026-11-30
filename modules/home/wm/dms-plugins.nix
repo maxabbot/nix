@@ -205,7 +205,8 @@ let
       # Its parser wants a number followed by G, and it keeps the last line.
       # Every Control Center open builds a fresh tile instance, which showed
       # "..." for the ~7s the sum takes — so print the cached value first,
-      # then recompute only if the cache is over 4 minutes old.
+      # then recompute only if the cache is over 4 minutes old. --json-format
+      # pinned: bare --json is deprecated and slated to become an error.
       storeSizeCommand = [
         "sh"
         "-c"
@@ -213,7 +214,7 @@ let
           c="''${XDG_CACHE_HOME:-$HOME/.cache}/dms-nix-store-size"
           [ -s "$c" ] && cat "$c"
           [ -n "$(find "$c" -mmin -4 2>/dev/null)" ] && exit 0
-          s=$(nix path-info --all --json 2>/dev/null | ${lib.getExe pkgs.jq} -r '[.[].narSize] | add / 1073741824 | floor | "\(.)G"')
+          s=$(nix path-info --all --json --json-format 1 2>/dev/null | ${lib.getExe pkgs.jq} -r '[.[].narSize] | add / 1073741824 | floor | "\(.)G"')
           [ -n "$s" ] && echo "$s" && echo "$s" > "$c.tmp" && mv "$c.tmp" "$c"
         ''
       ];

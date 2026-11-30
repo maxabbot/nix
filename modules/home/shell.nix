@@ -75,7 +75,7 @@ in
         nixtmp = "nix-shell -p";
         # Same retention as base.nix's weekly programs.nh.clean timer — a raw
         # nix-collect-garbage -d here would wipe every rollback generation.
-        gcclean = "nh clean all --keep 5 --keep-since 14d";
+        gcclean = "nh clean all --keep 10 --keep-since 3d";
         flkupd = "nix flake update";
 
         # System management (systemd)

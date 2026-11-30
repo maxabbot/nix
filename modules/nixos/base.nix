@@ -140,7 +140,9 @@ in
         clean = {
           enable = true;
           dates = "weekly";
-          extraArgs = "--keep 5 --keep-since 14d";
+          # The newest 10 plus anything from the last 3 days. 14 days kept ~30
+          # with daily nixups; Limine only lists 5 (maxGenerations) anyway.
+          extraArgs = "--keep 10 --keep-since 3d";
         };
       };
     };
