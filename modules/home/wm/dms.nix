@@ -187,8 +187,8 @@ let
           # tallest island panel). Clicks are unaffected: the input mask
           # (DBarWindow.qml) is the bar strip plus the island, not the window.
           file = "share/quickshell/dms/Modules/DBar/DBarBody.qml";
-          from = "Math.max(barSurfaceThickness, islandSheetOut || islandReservesSheet ? islandHost.hostThickness : 0)";
-          to = "Math.max(barSurfaceThickness, islandHost ? islandHost.hostThickness : 0)";
+          from = "Math.max(barSurfaceThickness, islandRoomHeld || islandReservesSheet ? islandHost?.hostThickness ?? 0 : 0)";
+          to = "Math.max(barSurfaceThickness, islandHost?.hostThickness ?? 0)";
         }
         {
           # No brightness OSD for changes DMS didn't make. Clight

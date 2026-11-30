@@ -86,5 +86,5 @@ nix run github:nix-community/nixos-anywhere -- \
 - [x] **Secrets management** — sops-nix (2026-09-28); key install + password rotation still pending, see Secrets above
 - [ ] **GPG commit signing** — `programs.gpg` in HM + `signingkey` in flake
 - [x] **Backups** — `restic` → Backblaze B2 (home-desktop + framework), live 2026-11-26
-- [ ] **Pin Stylix** — tracking `master` while nixpkgs/HM are on 26.05. The blocker was `release-26.05`'s Zen target (no `opacityHex`, painted Zen solid); Zen was removed 2026-11-29, so it's unblocked. Point the input at `release-26.05`, check both hosts build and the Firefox/Thunderbird/nixcord targets still look right, then drop the two `enableReleaseChecks = false` lines plus the kmscon/regreet `disabledModules` workaround in `hosts/common/optional/stylix.nix`
+- [x] **Pin Stylix** — on `release-26.05` (2026-11-30); master's new Noctalia target broke eval on HM 26.05. Release-check overrides and the kmscon/regreet `disabledModules` workaround removed
 - [x] **Decide what `plymouth.nix` is for** — imported on both hosts, themed by Stylix instead of the adi1090x "spin" theme.

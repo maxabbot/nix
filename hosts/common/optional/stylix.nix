@@ -10,23 +10,8 @@ in
 {
   imports = [ inputs.stylix.nixosModules.stylix ];
 
-  # Stylix master tracks nixpkgs-unstable option paths, which the stable 26.05
-  # modules don't have; disabling the target isn't enough, since the module
-  # system rejects definitions for unknown options even under `mkIf false`.
-  # Drop both offending modules outright — neither feature is used here.
-  #   kmscon:  services.kmscon.config      → renamed to extraConfig in 26.05
-  #   regreet: programs.regreet            → moved to services.displayManager.regreet
-  #            in unstable (we use the DMS greeter anyway)
-  disabledModules = [
-    "${inputs.stylix}/modules/kmscon/nixos.nix"
-    "${inputs.stylix}/modules/regreet/nixos.nix"
-  ];
-
   stylix = {
     enable = true;
-    # Stylix tracks master (flake.nix says why not release-26.05) while the
-    # system is on stable nixpkgs/HM 26.05 — silence the version-mismatch check.
-    enableReleaseChecks = false;
     # base16 scheme derived from the shared palette (config/stylix/palette.nix).
     base16Scheme = {
       scheme = "Gruvbox Material Dark";
@@ -123,10 +108,6 @@ in
 
   home-manager.sharedModules = [
     {
-      # HM-level stylix module has its own release check — silence it too
-      # (Stylix master on stable HM 26.05; see the NixOS-level note above).
-      stylix.enableReleaseChecks = false;
-
       # Keep manual themes for apps with complex non-colour config.
       stylix.targets = {
         bat.enable = false;

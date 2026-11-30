@@ -33,18 +33,11 @@ final: prev: {
     hardeningDisable = (old.hardeningDisable or [ ]) ++ [ "fortify" ];
   });
 
-  # VSCode 1.144 moved its bundled ripgrep to the asar's unpacked tree
-  # (@vscode/ripgrep-universal/bin/linux-x64/rg), but nixpkgs' postPatch still
-  # removes the old @vscode/ripgrep/bin/rg path before linking Nix's ripgrep,
-  # so the build fails. Retarget that swap at the new path; drop once nixpkgs'
-  # recipe handles 1.144 (the replaceStrings then matches nothing, harmlessly).
-  vscode = prev.vscode.overrideAttrs (old: {
-    postPatch =
-      builtins.replaceStrings
-        [ "resources/app/node_modules/@vscode/ripgrep/bin/rg" ]
-        [ "resources/app/node_modules.asar.unpacked/@vscode/ripgrep-universal/bin/linux-x64/rg" ]
-        old.postPatch;
-  });
+  # Unstable's VSCode: 26.05 reverted its 1.144 bump (2026-11-09) back to
+  # 1.119, a downgrade from what was installed, and only unstable's recipe
+  # links Nix's ripgrep over the @vscode/ripgrep-universal path 1.144+ uses.
+  # Drop once stable carries a current VSCode again.
+  vscode = final.unstable.vscode;
 
   # 26.05 ships DMS 1.4.6; the current plugin registry needs 2.0, which
   # nixpkgs carries as dux-shell (DMS's new name; the binary is still `dms`).

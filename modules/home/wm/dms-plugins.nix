@@ -49,8 +49,8 @@ let
     cp -r ${registry.dankKDEConnect} $out
     chmod -R u+w $out
     substituteInPlace $out/DankKDEConnect.qml \
-      --replace-fail 'root.selectedDevice.isReachable ? "smartphone" : "phonelink_off"' \
-                     'root.selectedDevice.isReachable ? "phonelink" : "phonelink_off"'
+      --replace-fail 'root.reachable ? "smartphone" : "phonelink_off"' \
+                     'root.reachable ? "phonelink" : "phonelink_off"'
   '';
 
   # The toggle goes between the profile and history rows; see the plugin list.

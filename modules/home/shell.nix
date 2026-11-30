@@ -240,9 +240,20 @@ in
             echo ":: build failed — nothing applied"; return 1;
           }
 
-          cur=$(_nixup_storename "$(readlink -f /run/current-system/systemd)")
-          new=$(_nixup_storename "$(readlink -f "$new_top/systemd")")
-          [[ "$cur" != "$new" ]] && reasons+=("systemd   $cur  ->  $new  (re-exec restarts Hyprland)")
+          # Full store paths, not names: a same-version rebuild (a dependency
+          # bump, as on 2026-11-30) still re-execs. Checked against booted as
+          # well as current, since a switch that died mid-way leaves current
+          # already new — and a session it killed leaves a stale uwsm
+          # bindpid unit, whose OnSuccess fires on the next user-manager
+          # re-exec and kills the session again. Only a reboot clears that.
+          new=$(readlink -f "$new_top/systemd")
+          for cur in /run/current-system /run/booted-system; do
+            cur=$(readlink -f "$cur/systemd")
+            if [[ "$cur" != "$new" ]]; then
+              reasons+=("systemd   $(_nixup_storename "$cur") (''${cur:11:8})  ->  $(_nixup_storename "$new") (''${new:11:8})  (re-exec restarts Hyprland)")
+              break
+            fi
+          done
 
           cur=$(_nixup_storename "$(readlink -f /run/booted-system/kernel)")
           new=$(_nixup_storename "$(readlink -f "$new_top/kernel")")

@@ -29,12 +29,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Tracks master, with its version check suppressed in stylix.nix. It was
-    # kept off release-26.05 because that branch's Zen target had no opacity
-    # support; Zen is gone (2026-11-29), so pinning release-26.05 only waits on
-    # a build check of the targets in use (TODO.md, "Pin Stylix").
+    # On the release branch matching nixpkgs/HM: master's targets assume
+    # unstable option paths (e.g. its Noctalia target needs HM master's
+    # programs.noctalia), which breaks evaluation on 26.05.
     stylix = {
-      url = "github:nix-community/stylix";
+      url = "github:nix-community/stylix/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
