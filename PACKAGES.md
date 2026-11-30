@@ -109,7 +109,7 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 - kubectl, kubectx, helm, opentofu, awscli2, azure-cli, google-cloud-sdk, doctl
 - `granted` (`assume` — multi-account AWS role switching), `aws-sam-cli` (local Lambda/API GW), `awslogs` (tail CloudWatch), `steampipe` (query AWS as SQL)
 - `visidata` (TUI table explorer), `miller`/`mlr` (CSV/JSON reshaping), `dasel` (jq across formats), `qsv` (fast CSV ops)
-- Beekeeper Studio, DbGate (on trial), mycli, litecli, psql (PostgreSQL 18) · DuckDB
+- Beekeeper Studio, Antares SQL (on trial), mycli, litecli, psql (PostgreSQL 18) · DuckDB
 - `gh` — GitHub CLI
 - `nix-tree`, `nix-diff`, `nixpkgs-review`, `nil` — Nix dev tools
 - `claude-code` — AI assistant CLI
