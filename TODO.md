@@ -24,7 +24,6 @@ cp /mnt/etc/nixos/hardware-configuration.nix hosts/<name>/hardware-configuration
   - Rotate the password (the old hash is in git history): `passwd` on each machine, then store the new hash so fresh installs get it — `sops set secrets/common.yaml '["max-password-hash"]' "\"$(mkpasswd -m yescrypt)\""` (`secrets/common.yaml` already holds a real yescrypt hash, checked 2026-10-29; make sure it's the rotated one)
   - ~~Back up the admin key~~ — done 2026-11-26: the admin key and both workstations' restic repo passwords are in the password manager
 - Populate `sshKeys` in `custom.base` before enabling `services.openssh` for remote login
-- GPG commit signing: add a `signingkey` hmArg in `flake.nix` and consume it in `home/max/git.nix` (the old empty stub was removed as dead code)
 
 ---
 
@@ -84,7 +83,7 @@ nix run github:nix-community/nixos-anywhere -- \
 ## Future improvements
 
 - [x] **Secrets management** — sops-nix (2026-09-28); key install + password rotation still pending, see Secrets above
-- [ ] **GPG commit signing** — `programs.gpg` in HM + `signingkey` in flake
+- [ ] **Commit signing** — SSH signing in `home/max/git.nix` (2026-12-01); the key is made on activation, add each machine's `~/.ssh/git-signing.pub` to GitHub as a signing key
 - [x] **Backups** — `restic` → Backblaze B2 (home-desktop + framework), live 2026-11-26
 - [x] **Pin Stylix** — on `release-26.05` (2026-11-30); master's new Noctalia target broke eval on HM 26.05. Release-check overrides and the kmscon/regreet `disabledModules` workaround removed
 - [x] **Decide what `plymouth.nix` is for** — imported on both hosts, themed by Stylix instead of the adi1090x "spin" theme.

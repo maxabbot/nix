@@ -1,11 +1,44 @@
-{ git, pkgs, ... }:
+{
+  config,
+  git,
+  lib,
+  pkgs,
+  ...
+}:
 let
   palette = import ../../config/stylix/palette.nix;
+
+  # Commits are signed with a per-machine SSH key, created on first activation
+  # (no passphrase, signing only: it is never added as a login key). Its public
+  # half goes on GitHub as a *signing* key, which is what turns the badge to
+  # Verified. allowed_signers lets `git log --show-signature` check this
+  # machine's own signatures locally.
+  signingKey = "${config.home.homeDirectory}/.ssh/git-signing";
+  allowedSigners = "${config.home.homeDirectory}/.ssh/allowed_signers";
 in
 {
+  home.activation.gitSigningKey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -e ${signingKey} ]; then
+      run mkdir -p -m 700 "$(dirname ${signingKey})"
+      run ${pkgs.openssh}/bin/ssh-keygen -q -t ed25519 -N "" \
+        -C "git signing (${git.email})" -f ${signingKey}
+    fi
+    # Principal `*`: the key is trusted for any address, so commits made
+    # under the work identity (work.inc) check out too.
+    if [ -z "''${DRY_RUN:-}" ] && [ -e ${signingKey}.pub ]; then
+      printf '* namespaces="git" %s\n' "$(cut -d' ' -f1,2 ${signingKey}.pub)" > ${allowedSigners}
+    fi
+  '';
+
   programs.git = {
     enable = true;
+    signing = {
+      format = "ssh";
+      key = "${signingKey}.pub";
+      signByDefault = true;
+    };
     settings = {
+      gpg.ssh.allowedSignersFile = allowedSigners;
       user.name = git.name;
       user.email = git.email;
       alias = {
