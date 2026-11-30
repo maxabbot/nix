@@ -9,6 +9,10 @@ final: prev: {
   # widget's popout (modules/home/wm/dms-plugins.nix).
   claude-account = final.callPackage ../pkgs/claude-account { };
 
+  # Upstream's AppImage, on the Electron Obsidian ships — nixpkgs' build runs
+  # it on nixpkgs' Electron, and two bumps in a week broke it (see the file).
+  obsidian-appimage = final.callPackage ../pkgs/obsidian-appimage { };
+
   # Papirus ships blue folders, which clash with Gruvbox. The package's own
   # `color` argument runs papirus-folders at build time; paleorange sits
   # closest to the palette's yellow. Overridden here rather than at the use

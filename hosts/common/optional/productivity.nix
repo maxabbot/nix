@@ -314,15 +314,9 @@ in
     masterpdfeditor
     onlyoffice # GTK-scaled wrapper, above
     element-desktop
-    # From unstable: 26.05's 1.13.7 left the window blank on Electron 43
-    # (renderer_init: webFrame "reading 'defineProperty'"), so it was held on
-    # EOL Electron 42. Unstable's 1.15.0 renders on its default Electron 43
-    # (tested 2026-11-27). Back to stable once a release ships 1.15+.
-    # Held on Electron 43: on unstable's Electron 45 (2026-11-30) the main
-    # process throws "reading 'origin'" in its app:// onBeforeRequest filter
-    # (webRequest's `details.frame` comes through undefined) and the vault
-    # renders half-styled. Drop the override once Obsidian guards `frame`.
-    (unstable.obsidian.override { electron = unstable.electron_43; })
+    # Upstream AppImage (pkgs/obsidian-appimage): nixpkgs' build runs on
+    # nixpkgs' Electron, and its bumps kept breaking it.
+    obsidian-appimage
     bitwarden-desktop
     vlc
     imv
