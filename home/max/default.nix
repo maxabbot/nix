@@ -7,6 +7,8 @@
   nvidia,
   wallpaper,
   wallpaperPortrait,
+  wallpaperNight,
+  wallpaperEngine,
   lockWallpaper,
   kanshi,
   ...
@@ -36,6 +38,8 @@
       kanshi
       wallpaper
       wallpaperPortrait
+      wallpaperNight
+      wallpaperEngine
       lockWallpaper
       ;
   };

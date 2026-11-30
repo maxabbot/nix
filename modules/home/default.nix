@@ -11,5 +11,6 @@
     ./wm/hyprland.nix
     ./wm/kanshi.nix
     ./wm/dms.nix
+    ./wm/wallpaper-engine.nix
   ];
 }

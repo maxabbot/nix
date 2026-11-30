@@ -40,7 +40,18 @@ in
     # ── Thunar defaults ──────────────────────────────────────────────────────────
     # Written into xfconf on activation (needs programs.xfconf, productivity.nix).
     # New windows open in list view (the default "void" means "last view used").
-    xfconf.settings.thunar."default-view" = "ThunarDetailsView";
+    xfconf.settings.thunar = {
+      "default-view" = "ThunarDetailsView";
+      # Fixed column widths. Auto-sizing ("expand columns as needed", the
+      # default) stretched Name and Type to fill a wide window, leaving Date
+      # Modified stranded at the far edge, and on a narrow one pushed it off
+      # screen behind a horizontal scrollbar. Widths are indexed by Thunar
+      # 4.20's column enum: [2] date modified, [8] name, [11] size, [13] type;
+      # the 50s are hidden columns. Resizing a column by hand lasts until the
+      # next nixup.
+      "last-details-view-fixed-columns" = true;
+      "last-details-view-column-widths" = "50,50,140,50,50,50,50,50,600,50,50,90,50,220";
+    };
 
     # ── Translucent Thunar ───────────────────────────────────────────────────────
     # The window background carries the alpha (0.75, like kitty) and

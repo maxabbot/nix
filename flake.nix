@@ -151,6 +151,13 @@
         # Image for a rotated secondary monitor; null keeps the rendered
         # SHORTCUTS.md cheat-sheet there.
         wallpaperPortrait = null;
+        # Night-time desktop wallpaper: between sunset and sunrise (DMS's Night
+        # Mode schedule) awww shows this instead of `wallpaper`. null = no
+        # day/night switch.
+        wallpaperNight = null;
+        # Wallpaper Engine (modules/home/wm/wallpaper-engine.nix): animated
+        # Workshop wallpapers over awww, picked per output at runtime.
+        wallpaperEngine = false;
         # DMS lock-screen background (modules/home/wm/dms.nix): the rainbow Nix
         # snowflake the Limine menu shows, rendered from the palette.
         lockWallpaper = "${mkPkgs.gruvbox-wallpapers}/rainbow-nix.png";
@@ -263,6 +270,7 @@
             nvidia = true;
             wallpaper = ./config/wallpapers/waterfall-3.jpg;
             wallpaperPortrait = ./config/wallpapers/cave.jpg;
+            wallpaperEngine = true;
             monitors = {
               # DP-2: 4K portrait monitor (left); 90° rotation + 1.5x scale → logical 1440x2560
               secondary = "DP-2,3840x2160@60,0x0,1.5,transform,1";
@@ -303,6 +311,7 @@
           hmArgs = {
             compositor = "hyprland";
             wallpaper = ./config/wallpapers/mountains-2.png;
+            wallpaperNight = ./config/wallpapers/waterfall-2.png;
             # 2.8K 120 Hz internal panel at 2x. kanshi's internal output, mode
             # and scale default to this string, so its "undocked" profile
             # matches the static Hyprland declaration and there's no scale flash
