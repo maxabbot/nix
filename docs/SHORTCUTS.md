@@ -17,7 +17,6 @@ Gruvbox Material Dark · @host@
 | **Windows** | |
 | Super + Q | Close window |
 | Super + F | Fullscreen (browsers keep tabs + toolbar) |
-| Super + Shift + F | Maximise (keeps the bar) |
 | Super + Space | Toggle float |
 | Super + P | Pseudo tile |
 | Super + J | Toggle split |

@@ -65,7 +65,6 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 | Master PDF Editor | PDF editing |
 | Rnote | Handwritten notes / annotation |
 | imv | Image viewer (MIME default for images) |
-| FreeTube | YouTube client |
 | Spotify | Music — patched by Spicetify (`home/max/spicetify.nix`): Gruvbox theme, Full App Display, Shuffle+, vim keys, Hide Podcasts, Lyrics Plus, CSS snippets |
 | Stremio | Streaming |
 | qBittorrent | Torrents |
@@ -120,7 +119,6 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 ## Terminal toys
 
 - **cava** — audio visualiser, Gruvbox gradient (`Super+Shift+C` opens it on the spare monitor)
-- **spotify-player** — Spotify TUI (`spt`); Spotify Connect device "max-tui"
 - **wego** — terminal weather forecast graphs (`wttr` alias hits wttr.in instead)
 - **chafa** — render images/video as terminal graphics
 - **harlequin** — SQL IDE in the terminal (DuckDB/SQLite/Postgres)

@@ -410,18 +410,21 @@ hl.bind(mainMod .. " + Q",         hl.dsp.window.close(),                       
 local function isBrowser(class)
     return class == "firefox" or class == "google-chrome" or (class or ""):match("^chrome%-") ~= nil
 end
+-- fullscreen_state sets a state rather than toggling, so a second press has
+-- to leave explicitly: any fullscreen state (win.fullscreen, Hyprland's
+-- side; 0 = none) goes back to tiled, for browsers and everything else.
 local function fullscreenKeepBrowserUi()
     local win = hl.get_active_window()
-    if win and isBrowser(win.class) then
-        hl.dispatch(hl.dsp.window.fullscreen_state({ client = 0, internal = 3 }))
+    if not win then return end
+    if (win.fullscreen or 0) ~= 0 then
+        hl.dispatch(hl.dsp.window.fullscreen_state({ client = 0, internal = 0 }))
+    elseif isBrowser(win.class) then
+        hl.dispatch(hl.dsp.window.fullscreen_state({ client = 0, internal = 2 }))
     else
         hl.dispatch(hl.dsp.window.fullscreen())
     end
 end
 hl.bind(mainMod .. " + F",         fullscreenKeepBrowserUi,                                           { description = "Fullscreen (browsers keep their UI)" })
--- Maximise: fill the work area but keep the DMS bar, and don't tell the app
--- (internal 1 = maximised, client 0 = normal), so nothing hides its UI.
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ client = 0, internal = 1 }),      { description = "Maximise" })
 hl.bind(mainMod .. " + Space",     hl.dsp.window.float({ action = "toggle" }),                        { description = "Toggle float" })
 hl.bind(mainMod .. " + P",         hl.dsp.window.pseudo(),                                            { description = "Pseudo tile" })
 hl.bind(mainMod .. " + J",         hl.dsp.layout("togglesplit"),                                      { description = "Toggle split" })

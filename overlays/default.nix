@@ -84,17 +84,6 @@ final: prev: {
         '';
       });
 
-  # Spotify started enforcing refresh-token expiry on 2026-07-20; from then on
-  # 26.05's spotify-player 0.23.0 wipes its Web API token right after login (it
-  # "refreshes" a PKCE token Spotify issued without a refresh_token), so every
-  # request fails with "Token is not valid" / "no access token" and nothing
-  # plays. Fixed in 0.24.1 (aome510/spotify-player#1040). 0.25.0 then fixes the
-  # custom client_id path: Spotify strips fields (tracks, popularity, followers)
-  # from Development-mode apps' responses, which 0.24 fails to parse (#1064);
-  # 0.25 falls back to the shared ncspot ID for those requests. Unstable carries
-  # 0.25.1, so take it from there. Drop once nixpkgs stable carries >= 0.25.1.
-  spotify-player = final.unstable.spotify-player;
-
   # Hyprland segfaults when a touch lands on a window or layer that has no
   # surface: onTouchDown passes the empty pointer to sendTouchDown, which calls
   # surf->client() unchecked. Hit on framework (2026-11-09) by a touchscreen

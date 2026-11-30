@@ -140,7 +140,6 @@ in
         # Ambient / weather (no install — hits wttr.in)
         wttr = "curl -s 'wttr.in/?F'";
         weather = "curl -s 'wttr.in/?F'";
-        spt = "spotify_player";
       };
 
       initContent = ''

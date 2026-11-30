@@ -8,9 +8,6 @@ in
     cava # audio visualiser — reacts to whatever's playing (great on a spare monitor)
     chafa # render images/video as terminal graphics (sixel/kitty/symbols)
 
-    # ── Music TUIs ───────────────────────────────────────────────────────────────
-    spotify-player # full-featured Spotify TUI client
-
     # ── Weather ──────────────────────────────────────────────────────────────────
     wego # terminal weather (forecast graphs); `wttr` alias hits wttr.in, no config
 
@@ -26,8 +23,6 @@ in
     harlequin # SQL IDE in the terminal (DuckDB/SQLite/Postgres/…)
   ];
 
-  # spotify-player ships no .desktop file; this puts it in the DMS launcher,
-  # which opens Terminal=true entries in a terminal.
   # The terminal games ship no .desktop files either; these put them in the
   # launcher too (Terminal=true, so DMS opens them in kitty).
   xdg.desktopEntries =
@@ -77,21 +72,7 @@ in
           icon = "quadrapassel";
           category = "BlocksGame";
         };
-      }
-    // {
-      spotify-player = {
-        name = "Spotify Player";
-        genericName = "Spotify TUI";
-        exec = "spotify_player";
-        icon = "spotify";
-        terminal = true;
-        categories = [
-          "Audio"
-          "Music"
-          "Player"
-        ];
       };
-    };
 
   xdg.configFile = {
     # cava — Gruvbox Material Dark gradient
@@ -131,64 +112,6 @@ in
       # disables smoothing). Higher = smoother/slower, lower = snappier/noisier.
       noise_reduction = 10
       monstercat = 1
-    '';
-
-    # spotify-player — shows up as a Spotify Connect device named "max-tui"; control
-    # playback on (or hand off from) the official Spotify client. Streaming playback
-    # needs Spotify Premium. client_id is our own developer.spotify.com app: the
-    # default (ncspot's shared ID) gets 429-rate-limited, surfacing as "Token is not
-    # valid" on every Web API call. PKCE flow, so the ID isn't a secret. The app's
-    # redirect URI must be http://127.0.0.1:8989/login; after changing the ID run
-    # `spotify_player authenticate`.
-    "spotify-player/app.toml".text = ''
-      theme = "gruvbox-material-dark"
-      client_id = "51efa6806a1c43c3a18208e033e20beb"
-
-      [device]
-      name = "max-tui"
-
-      [copy_command]
-      command = "wl-copy"
-      args = []
-    '';
-
-    # Gruvbox Material Dark palette for spotify-player
-    "spotify-player/theme.toml".text = ''
-      [[themes]]
-      name = "gruvbox-material-dark"
-
-      [themes.palette]
-      # No background: leave it to kitty's translucent one, like cava.
-      foreground    = "${palette.fg}"
-      black         = "${palette.bg1}"
-      red           = "${palette.red}"
-      green         = "${palette.green}"
-      yellow        = "${palette.yellow}"
-      blue          = "${palette.blue}"
-      magenta       = "${palette.purple}"
-      cyan          = "${palette.aqua}"
-      white         = "${palette.fg}"
-      bright_black   = "${palette.bg2}"
-      bright_red     = "${palette.red}"
-      bright_green   = "${palette.green}"
-      bright_yellow  = "${palette.yellow}"
-      bright_blue    = "${palette.blue}"
-      bright_magenta = "${palette.purple}"
-      bright_cyan    = "${palette.aqua}"
-      bright_white   = "${palette.fgBright}"
-
-      [themes.component_style]
-      block_title           = { fg = "${palette.yellow}" }
-      border                = { fg = "${palette.bg2}" }
-      playback_track        = { fg = "${palette.fg}", modifiers = ["Bold"] }
-      playback_artists      = { fg = "${palette.fg}", modifiers = ["Bold"] }
-      playback_album        = { fg = "${palette.yellow}" }
-      playback_metadata     = { fg = "${palette.bg2}" }
-      playback_progress_bar = { bg = "${palette.bg2}", fg = "${palette.green}" }
-      current_playing       = { fg = "${palette.green}", modifiers = ["Bold"] }
-      page_desc             = { fg = "${palette.aqua}", modifiers = ["Bold"] }
-      table_header          = { fg = "${palette.blue}" }
-      selection             = { modifiers = ["Bold", "Reversed"] }
     '';
   };
 }

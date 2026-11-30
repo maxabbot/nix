@@ -1,5 +1,5 @@
 # modules/home/apps.nix — Terminal emulator, file manager, media, and misc apps.
-# GUI apps (kitty, mpv, zathura, freetube) are
+# GUI apps (kitty, mpv, zathura) are
 # gated on a compositor being configured; CLI tools (btop, fastfetch,
 # tmux-sessionizer) apply everywhere.
 {
@@ -265,7 +265,6 @@ in
     (pkgs.writeShellScriptBin "tmux-sessionizer" (
       builtins.readFile ../../config/scripts/tmux-sessionizer
     ))
-  ]
-  ++ lib.optionals gui [ pkgs.freetube ];
+  ];
 
 }

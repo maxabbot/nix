@@ -352,7 +352,7 @@ in
     # hl.env in env.lua only reaches Hyprland and what it spawns. Under UWSM
     # the systemd user units (shell-dms.service among them) take their
     # environment from environment.d, and without $TERMINAL DMS's launcher runs
-    # Terminal=true entries (spotify-player, yazi) in xterm — not installed,
+    # Terminal=true entries (yazi, the terminal games) in xterm — not installed,
     # so they fail silently. home.sessionVariables alone isn't enough: it only
     # lands in hm-session-vars.sh, which zsh sources but the user manager never
     # sees, so the vars go to both (systemd.user.sessionVariables is set in the
@@ -401,6 +401,48 @@ in
           '') wallpaperSeeds
         )}
       '';
+
+      # ── Apply a changed wallpaper to the running session ─────────────────────
+      # wallpaper.lua only runs at Hyprland start, so a new `wallpaper` used to
+      # wait for the next login. When the configured images change, push them
+      # to every running awww daemon (one socket per Wayland display). Keyed on
+      # the image store paths, so a nixup that doesn't touch them leaves a pick
+      # made in DMS's wallpaper picker alone. No session running: just record
+      # the key — the next login applies it through wallpaper.lua anyway.
+      wallpaperApply =
+        let
+          awww = lib.getExe' pkgs.awww "awww";
+          key = "${cfg.wallpaper} ${
+            lib.optionalString (cfg.wallpaperPortrait != null) "${cfg.wallpaperPortrait}"
+          }";
+          secName = lib.optionalString (cfg.monitors.secondary != null) (
+            lib.head (lib.splitString "," cfg.monitors.secondary)
+          );
+          # Same condition as wallpaper.lua's portrait line.
+          secRotated =
+            cfg.monitors.secondary != null && builtins.length (lib.splitString "," cfg.monitors.secondary) >= 6;
+        in
+        lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+          state="${config.xdg.stateHome}/hypr-wallpaper-applied"
+          key=${lib.escapeShellArg key}
+          if [ "$(cat "$state" 2>/dev/null || true)" != "$key" ]; then
+            rt="/run/user/$(id -u)"
+            for sock in "$rt"/*-awww-daemon.sock; do
+              [ -S "$sock" ] || continue
+              wd=$(basename "$sock" -awww-daemon.sock)
+              run env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wd" ${awww} img \
+                "${config.xdg.configHome}/hypr/wallpaper.png" --resize crop \
+                --transition-type wipe --transition-fps 60 || true
+              ${lib.optionalString (cfg.wallpaperPortrait != null && secRotated) ''
+                run env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wd" ${awww} img \
+                  "${config.xdg.configHome}/hypr/wallpaper-portrait.png" --outputs ${secName} \
+                  --resize crop --transition-type wipe --transition-fps 60 || true
+              ''}
+            done
+            run mkdir -p "$(dirname "$state")"
+            [[ -v DRY_RUN ]] || printf '%s' "$key" > "$state"
+          fi
+        '';
 
       # ── Syncthing Tray connection ────────────────────────────────────────────
       # The tray rewrites syncthingtray.ini itself (window size, last tab), so

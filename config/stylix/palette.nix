@@ -1,7 +1,7 @@
 # config/stylix/palette.nix — Gruvbox Material Dark, the single source of truth
 # for every colour in the repo. Plain attrset: `import`-able from both NixOS
 # modules (stylix.nix derives the base16 scheme from it) and Home Manager
-# modules (tmux, starship, kitty, cava, spotify-player interpolate it).
+# modules (tmux, starship, kitty, cava interpolate it).
 #
 # Names follow classic Gruvbox structural slots (bg0..bg4, fg) plus the
 # gruvbox-material accent names. The base16 slot each value fills is noted
