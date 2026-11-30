@@ -145,7 +145,13 @@ hl.config({
         touchpad = {
             natural_scroll       = true,
             disable_while_typing = true,
-            tap_to_click         = true,
+            -- Tapping off (press to click) until a touchpad firmware fix: the
+            -- Framework 13 Pro's haptic pad (PIXA3854:00 093A:1343, fw 0x1310)
+            -- fires phantom clicks and holds the button after a double-tap
+            -- (tap-and-drag). Reported upstream, no fix as of 2026-12-01:
+            -- community.frame.work/t/touchpad-drift/86331
+            tap_to_click         = false,
+            tap_and_drag         = false,
             -- libinput's default (1.0) scrolls far too fast on the Framework's
             -- high-resolution touchpad.
             scroll_factor        = 0.4,
