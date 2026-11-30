@@ -73,6 +73,11 @@ in
         # a stale "maximized" state from ~/.cache/kitty/main.json, which made every
         # new kitty open maximized and hide the rest of its workspace.
         remember_window_size = false;
+        # No config watcher: kitty.conf is a store symlink that only changes on
+        # nixup, and kitty 0.49.1's `kitten __watch_conf__` helper (one per
+        # window) was seen spinning at ~125% CPU each, starting with a nixup's
+        # symlink swap. Not reproduced in isolation. New windows pick up changes.
+        auto_reload_config = -1;
         copy_on_select = "clipboard";
         strip_trailing_spaces = "smart";
         select_by_word_characters = "@-./_~?&=%+#";
