@@ -13,7 +13,7 @@ Gruvbox Material Dark · @host@
 | Super + E | Files (thunar) |
 | Super + B | Browser (firefox) |
 | Super + D | Launcher |
-| Super + Shift + C | Cava visualiser ² |
+| Super + Shift + C | Cava visualiser (workspace 4) |
 | **Windows** | |
 | Super + Q | Close window |
 | Super + F | Fullscreen (apps keep their toolbars; F11 for full) |
@@ -30,6 +30,7 @@ Gruvbox Material Dark · @host@
 | Super + 1-0 | Switch workspace (1–10) |
 | Super + Shift + 1-0 | Move window to workspace |
 | Super + Scroll | Next / prev workspace |
+| 3-finger swipe | Next / prev workspace ¹ |
 | Super + Alt + ← → | Move workspace to monitor ² |
 | Super + S | Toggle scratchpad |
 | Super + Shift + S | Move to / from scratchpad |
@@ -59,7 +60,7 @@ Gruvbox Material Dark · @host@
 | **Prefix: Ctrl + A** | |
 | Prefix + c | New window |
 | Prefix + n / p | Next / prev window |
-| Prefix + 0-9 | Switch window |
+| Prefix + 1-9 | Switch window |
 | Prefix + \| | Split vertical |
 | Prefix + - | Split horizontal |
 | Prefix + h j k l | Focus pane |
@@ -70,6 +71,7 @@ Gruvbox Material Dark · @host@
 | Prefix + $ | Rename session |
 | Prefix + [ | Copy mode |
 | Prefix + f | Tmux sessionizer |
+| Prefix + r | Reload config |
 
 ## Zsh / CLI
 
@@ -78,6 +80,8 @@ Gruvbox Material Dark · @host@
 | Ctrl + R | History search (atuin) |
 | Ctrl + T | File search (fzf) |
 | Alt + C | cd into dir (fzf) |
+| Ctrl + F | Tmux sessionizer |
+| Esc Esc | Toggle sudo prefix |
 | `cd <query>` | Jump to frecent dir (zoxide) |
 | `nixup` | Rebuild NixOS (nh) |
 | `nix shell nixpkgs#X` | Ephemeral package |
@@ -105,3 +109,4 @@ Gruvbox Material Dark · @host@
 | Idle 15 min | Suspend |
 | Before suspend | Lock screen |
 | Lid close | Suspend; hibernate after 2 h on battery ¹ |
+| Lid close (docked) | Internal panel off, no suspend ¹ |

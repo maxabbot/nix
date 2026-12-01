@@ -29,21 +29,7 @@ cp /mnt/etc/nixos/hardware-configuration.nix hosts/<name>/hardware-configuration
 
 ## Install (nixos-anywhere)
 
-Boot the NixOS ISO, connect ethernet:
-
-```bash
-passwd nixos && ip addr   # note the IP
-```
-
-From any machine with Nix (WSL, etc.):
-
-```bash
-nix run github:nix-community/nixos-anywhere -- \
-  --flake github:maxabbot/nix#home-desktop \
-  nixos@<ip>
-```
-
-> home-desktop targets `/dev/nvme1n1` (the 1.8 TB NixOS disk) — `/dev/nvme0n1` is the **Windows** disk, don't touch it. Confirm with `lsblk` (match by size) before running; disko reformats whatever `hosts/<host>/disk-config.nix` points at.
+See [`docs/guides/nix-install.md`](docs/guides/nix-install.md) (check the target disk with `lsblk` first — on home-desktop `nvme0n1` is the Windows disk).
 
 ---
 
@@ -77,7 +63,7 @@ home-desktop only:
 ## Up next
 
 - [x] **Theming: Hyprland windows + DMS** — bring DMS in line with the Hyprland window styling; add transparency to DMS panels/popouts
-- [x] **DMS Settings as a drop-down** instead of a window — started in 2ba26d8, still needs fixing
+- [x] **DMS Settings as a drop-down** instead of a window — done in 2ba26d8 (pinned under the bar, `hyprland.lua`)
 - [x] **Fix DMS display settings**
 - [x] **Cursor sharing with the framework (lan-mouse)** — working over the tailnet (confirmed 2026-11-10)
 - [x] **Fix game mode** — the side screen stayed dark after leaving gaming mode; the exit path now kicks the outputs it parked with a DPMS off/on (2026-11-26)
@@ -85,13 +71,13 @@ home-desktop only:
 - [x] **Backblaze B2 backups** of home-desktop and framework — `hosts/common/optional/restic.nix`, live on both hosts 2026-11-26: first snapshots taken and a restore tested on each (framework: 6.7 GiB, `~/Projects` restored and diffed clean). Nightly, monitored by healthchecks.io
 - [ ] **Framework dbx: confirm fwupd applies the next one.** Setup Mode ("Erase all Secure Boot Settings") wiped the dbx; it was rebuilt by hand from LVFS's `DBXUpdate-20260707-x64.cab` (291 hashes). On 2026-11-27 fwupd reads it as `20260707` (it used to say `None`), flags it updatable, and 20260707 is LVFS's newest — so the next dbx should arrive through plain `fwupdmgr update`. Unconfirmed until one is published. Either way PCR 7 changes: unlock with the passphrase once, then re-enrol the TPM (`--wipe-slot=tpm2`). Manual fallback if fwupd fails: take the `.bin` from the LVFS cab (`gcab -x`), prefix the attributes `67 00 00 00` (signed for append — `27` is refused), `sudo dd` it to `/sys/firmware/efi/efivars/dbx-d719b2cb-3d3a-4596-a3bc-dad00e67656f` in one write, reboot
 - [x] **Framework BIOS 3.04** — installed 2026-11-27 via `fwupdmgr update` (capsule-on-disk, so no fwupd EFI binary to sign, and Secure Boot didn't block it). Afterwards: 03.04 running, Secure Boot still enabled with the sbctl keys, dbx untouched (291 hashes, 20260707); TPM re-enrolled with a PIN afterwards
-- [x] **Obsidian off EOL Electron** — unstable's 1.15.0 renders on Electron 43 (tested 2026-11-27); the Electron 42 hold and the last `permittedInsecurePackages` entry are gone
-- [ ] **Slack, Discord, WinBoat, Obsidian back to stable** once a nixpkgs release ships them on a supported Electron (moved to unstable 2026-11-27: 26.05's builds bundled EOL Electron 41/42/40/42)
+- [x] **Obsidian off EOL Electron** — unstable's 1.15.0 renders on Electron 43 (tested 2026-11-27); the Electron 42 hold and the last `permittedInsecurePackages` entry are gone. Since replaced by upstream's AppImage on its own Electron (`pkgs/obsidian-appimage/`)
+- [ ] **Slack, WinBoat back to stable** once a nixpkgs release ships them on a supported Electron (moved to unstable 2026-11-27: 26.05's builds bundled EOL Electron). Discord (nixcord, `home/max/discord.nix`) and Obsidian (upstream AppImage) no longer come from nixpkgs
 
 ## Future improvements
 
-- [x] **Secrets management** — sops-nix (2026-09-28); key install + password rotation still pending, see Secrets above
+- [x] **Secrets management** — sops-nix (2026-09-28); key install done; password rotation still pending on home-desktop, see Secrets above
 - [ ] **Commit signing** — SSH signing in `home/max/git.nix` (2026-12-01). Live on framework (personal key on maxabbot, work key on maxp42). Still to do: home-desktop — `nixup`, then add its `~/.ssh/git-signing.pub` to maxabbot as a *Signing Key*
 - [x] **Backups** — `restic` → Backblaze B2 (home-desktop + framework), live 2026-11-26
 - [x] **Pin Stylix** — on `release-26.05` (2026-11-30); master's new Noctalia target broke eval on HM 26.05. Release-check overrides and the kmscon/regreet `disabledModules` workaround removed
-- [x] **Decide what `plymouth.nix` is for** — imported on both hosts, themed by Stylix instead of the adi1090x "spin" theme.
+- [x] **Decide what `plymouth.nix` is for** — imported on both hosts, with its own script theme (`config/plymouth/`; Stylix's plymouth target is off) instead of the adi1090x "spin" theme.

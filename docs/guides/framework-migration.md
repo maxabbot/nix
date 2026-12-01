@@ -17,7 +17,6 @@ does, except these, all deliberate:
 |---|---|
 | `nvidia.nix`, `cuda.nix`, `fan2go.nix`, `it87` | No NVIDIA GPU; a laptop has no case fans to manage |
 | `gaming-streaming.nix` | Gets `moonlight.nix` (client only) instead of the Apollo host |
-| `expo.nix` | Home-desktop only: Metro serves app source on the LAN |
 | Gamescope DP-3 args, greeter monitor rule, Windows chainload | Specific to the desktop's monitors and disk |
 
 Framework-only: `nixos-hardware`, LUKS + TPM, hibernate, 80% charge limit,
@@ -122,8 +121,8 @@ committed to a shared repo, which needs rotating, not moving.
   remotes), `az login`, `gcloud auth login`.
 - Work VPN client: no Nix config yet (e.g. `openfortivpn`, or a NetworkManager VPN
   plugin).
-- Password manager, Tailscale, Obsidian Sync (`Open folder as vault`, then log
-  in and pick the remote vault), Firefox Sync, Chrome (the PWAs need it), Moonlight
+- Password manager, Tailscale, Obsidian (let Syncthing fill `~/Obsidian` —
+  the host must be in `obsidianHosts` — then `Open folder as vault`), Firefox Sync, Chrome (the PWAs need it), Moonlight
   pairing, Solaar pairing, `fprintd-enroll`.
 - Work OneDrive: not through `onedriver`. The work tenant doesn't let users
   consent to third-party apps ("Need admin approval"), and rclone or

@@ -64,43 +64,52 @@ and nixfmt were already clean. Items are C-numbered; strike-through = done.
   (both paths are already symlinks). Check home-desktop, then drop it.
 - ~~C15~~ Empty untracked `config/sddm/`.
 
-### Structure (open)
+### Structure
 
-- C16 Hosts share 26 imports → `hosts/common/workstation.nix`; also hoist
-  `corefonts`, `i2c`, `canTouchEfiVariables`, `custom.base.enable`.
-- C17 `dms.nix` (≈1580 lines): move the `patchQml` package build to
-  `dms-package.nix` with one named binding per patch group; have `patchQml`
-  prepend `share/quickshell/dms/`; turn the `\n`-escaped one-line QML bodies
-  (NightModeService, NightModeTile, tray) into `''` blocks or fragment files.
-  Plugin tile ids are listed twice (`controlCenterAdd`/`Order`);
-  `dmsPlugins.barWidget` is also used for tiles; repeated plugin boilerplate
-  in `dms-plugins.nix`.
-- C18 Hypr scripts: shared `lib.sh` for the kanshi-applied wait
-  (dock-kick/tv-fit), stamp debounce, `GAMING_STATE_FILE` (×3) and awww
-  transition flags (×10). "Rotated output" is defined three ways
-  (`secRotated`, `outputs.nix`, `wallpaper-redress.sh`).
-- C19 `kanshi.nix`: internal-panel on/off blocks written 7 times; header says
-  three profiles, lists eight.
-- C20 restic.nix / restic-maintenance.nix duplicate the B2 endpoint, wait
-  loop, healthcheck ping and hardening.
-- C21 The `nvidia` hmArg mirrors whether `nvidia.nix` is imported; derive it
-  from `osConfig`. `primaryName` could default from `primary`.
-- C22 Home Manager: no stated rule for `home/max` vs `modules/home`; bat
-  configured in two files; eza aliases double HM's flags; Zed extension list
-  twice; CLI tools installed both system-wide (base.nix) and by HM.
+- ~~C16~~ `hosts/common/workstation.nix` imports base.nix + the 26 shared
+  optional modules and sets `custom.base.enable`; hosts list only extras.
+  corefonts + i2c → productivity.nix, `canTouchEfiVariables` → limine.nix
+  (its dead systemd-boot guard dropped). Package/font/unit/etc/firewall sets
+  evaluated identical.
+- ~~C17~~ `dms-package.nix` holds the patched package (derivation unchanged
+  by the move); `patchQml` prepends `share/quickshell/dms/`; the five longest
+  bodies are `config/dms/patches/*.qml`; `controlCenterAdd` derives from
+  `controlCenterOrder`; `barWidget` → `ifInstalled`; `patchPlugin` helper in
+  dms-plugins.nix. *Not done:* one named binding per patch group (the chain
+  is commented per group instead), and the nixMonitor/dankscale
+  `ccDetailContent` and deviceBatteries gauge copies in dms-plugins.nix.
+- ~~C18~~ `config/hypr-scripts/lib.sh`: `GAMING_STATE_FILE`, `AWWW_FX`,
+  `newest_wins`, `wait_kanshi_applied` (Nix side: `awwwFx`).
+  `outputs.nix`'s `isPortrait` (transform 1/3/5/7) is the one rotated test.
+  gaming-toggle's DPMS kick goes through dpms.sh. hyprland.lua's gaming rules
+  driven by one `gameClasses` list. *Not done:* login/activation could call
+  `wallpaper-redress.sh` instead of choosing portrait vs cheat-sheet
+  themselves; shortcuts-wallpaper.sh's three python3 passes.
+- ~~C19~~ kanshi.nix helpers (`internalOn`/`internalOff`/`anyOther`/
+  `profile`); generated config identical.
+- ~~C20~~ `hosts/common/restic-common.nix`: endpoint, B2 wait, ping,
+  hardening. restic-maintenance stays home-desktop-only by design.
+- ~~C21~~ `custom.hm.nvidia` from `osConfig` videoDrivers;
+  `monitors.primaryName` defaults from `monitors.primary`.
+- ~~C22~~ eza/bat/Zed/nano duplicates; base.nix's system copies of HM tools
+  kept for root/non-HM sessions (commented). CLAUDE.md states the
+  `home/max` vs `modules/home` rule. *Not done:* lan-mouse's port 4242 is
+  still written in both the NixOS and HM module.
 
-### Comments and docs (open)
+### Comments and docs
 
-- C23 Stale code comments: flake.nix:117 (Discord/Obsidian from unstable),
-  firefox.nix header, hyprland.nix hyprlock note, base.nix work-laptop,
-  keyboards.nix Vial rule vs its comment, DMS file names renamed in 2.0
-  (DankBarWindow, BasePill, DankBar.qml:168), 1.4/1.6 history.
-- C24 SHELLS.md: per-widget settings "overwritten" (they're kept), plugin
-  table missing 5, "three things" lists four.
-- C25 PACKAGES.md (Gammastep → DMS Night Mode, expo both hosts, games),
-  TODO.md (Discord, Stylix plymouth, ticked "still needs fixing"),
-  SHORTCUTS.md (tmux 1-9, five missing binds), config-comparison.md,
-  README.md module list, framework-post-install.md / -migration.md.
+- ~~C23~~ Stale code comments fixed (flake.nix, firefox/apps/palette
+  headers, hyprlock, work-laptop, Vial rule now uaccess-only, DMS 2.x file
+  names and version history, hyprland.lua header/cava/wallpaper).
+- ~~C24~~ SHELLS.md: per-widget settings, five more plugins, "four things",
+  2.1, weather via GeoClue, Control Center homes for rebuild/keybinds/capture.
+- ~~C25~~ PACKAGES.md, TODO.md, SHORTCUTS.md, config-comparison.md,
+  README.md and both framework guides re-synced with the code.
+
+### Latent (not fixed)
+
+- `builtins.fromJSON` on a monitor's scale (hyprland.nix, kanshi.nix) fails
+  evaluation on `scale = auto`, which `monitorToLua` allows; no host uses it.
 
 ## Tooling results
 

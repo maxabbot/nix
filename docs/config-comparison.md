@@ -16,7 +16,7 @@ Comparing this repo against [Misterio77/nix-config](https://github.com/Misterio7
 
 ## Home Manager Structure
 
-**This repo**: `home/max/` split into `default.nix` (entry), `git.nix`, `cli.nix`, `desktop.nix`, `lan-mouse.nix`, `packages.nix`, `terminal-toys.nix`, with shared modules in `modules/home/`. Shared `git` args extracted into `sharedHmArgs` in `flake.nix` so per-host hmArgs only contain what differs.
+**This repo**: `home/max/` split into `default.nix` (entry), `calendar.nix`, `claude.nix`, `git.nix`, `cli.nix`, `desktop.nix`, `discord.nix`, `lan-mouse.nix`, `packages.nix`, `spicetify.nix`, `terminal-toys.nix`, `tui-themes.nix`, with shared modules in `modules/home/`. Shared `git` args extracted into `sharedHmArgs` in `flake.nix` so per-host hmArgs only contain what differs.
 
 **Misterio77**: `home/gabriel/features/cli/`, `features/desktop/hyprland/`, `features/games/`, etc. Per-host home files (`alcyone.nix`, `atlas.nix`) import only the features that host needs.
 
@@ -28,7 +28,7 @@ This repo's split is shallower than the references — features aren't composabl
 
 ## Secrets Management
 
-**This repo**: `sops-nix` (`hosts/common/optional/sops.nix`) — `secrets/common.yaml` holds the login password hash, and per-host files hold each workstation's Syncthing identity; each host decrypts with its own plain age key. `sshKeys = [ ]` still. The old inline hash is in git history, so the password should be rotated (TODO.md).
+**This repo**: `sops-nix` (`hosts/common/optional/sops.nix`) — `secrets/common.yaml` holds the login password hash, and per-host files hold each workstation's Syncthing identity; each host decrypts with its own plain age key. `sshKeys = [ ]` still. The old inline hash is in git history, so the password is being rotated: framework done 2026-12-01, home-desktop left (TODO.md).
 
 **Misterio77**: `sops-nix` — encrypted `secrets.yaml` per host, committed to git, decrypted at activation via age/GPG.
 
@@ -62,7 +62,7 @@ This repo's split is shallower than the references — features aren't composabl
 - **`nixos-hardware` modules** — low value for `home-desktop` (everything already configured manually); `framework` uses its platform module
 
 **Only matters with multiple real hosts:**
-- **Binary cache / Cachix** — worth it once custom derivations take time to build; `pkgs/` only carries small local derivations (the palette wallpapers, claude-account) so far
+- **Binary cache / Cachix** — worth it once custom derivations take time to build; `pkgs/` only carries small local derivations (the palette wallpapers, claude-account, obsidian-appimage) so far
 
 **Advanced / optional:**
 - **Impermanence** — ephemeral root forces explicit declaration of all persistent state; very clean but requires upfront planning
@@ -74,6 +74,6 @@ This repo's split is shallower than the references — features aren't composabl
 - **`nix-index` + `comma`** — `nix-index-database` flake input; `, <pkg>` to run anything; configured in `home/max/packages.nix`
 - **`statix` + `deadnix` in CI** — `lint` job in `.github/workflows/ci.yml`
 - **Dev shell** — `nix develop` gives nixfmt, statix, deadnix, nil; defined in `flake.nix`
-- **Specialisations on the laptops** — `powersave` boot entry in `hosts/framework/default.nix` (swaps power-profiles-daemon out for TLP, since ppd is its default)
+- **Specialisation on the laptop** — `powersave` boot entry in `hosts/framework/default.nix` (swaps power-profiles-daemon out for TLP, since ppd is its default)
 - **Secrets management** — sops-nix, 2026-09-28 (`hosts/common/optional/sops.nix`)
 - **Secure boot** — Limine's `boot.loader.limine.secureBoot`, enrolled and on for framework (2026-11-03); home-desktop can follow with `sbctl create-keys` + `sbctl enroll-keys`

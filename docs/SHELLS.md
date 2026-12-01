@@ -3,7 +3,7 @@
 The desktop shell is DMS (DankMaterialShell): bar, notifications, launcher,
 control centre, settings and the rest. It runs as `shell-dms.service`, started
 with the graphical session and declared in `modules/home/wm/dms.nix`
-(DMS 2.0, which nixpkgs calls `dux-shell` — unstable's recipe on stable Qt,
+(DMS 2.1, which nixpkgs calls `dux-shell` — unstable's recipe on stable Qt,
 see `overlays/default.nix`). The panel keybinds in `config/hypr/hyprland.lua` call
 `dms ipc …` directly.
 
@@ -24,18 +24,16 @@ replace one for one:
 
 ## This config's incompatibilities
 
-Three things about this setup that DMS does not expect.
+Four things about this setup that DMS does not expect.
 
 ### Lua dispatch
 
 Hyprland here is configured by `config/hypr/hyprland.lua` and evaluates IPC
-dispatch requests as Lua. DMS 1.4.6 hardcoded classic dispatcher strings
-(`dispatch "workspace 3"` died with `')' expected near '3'`) and needed ten
-call sites rewritten. 1.6 routes every dispatch through
+dispatch requests as Lua. DMS routes every dispatch through
 `Services/HyprlandService.qml` and speaks Lua itself when the compositor is on
 it.
 
-One gap remains, patched in `modules/home/wm/dms.nix` with
+One gap remains, patched in `modules/home/wm/dms-package.nix` with
 `substituteInPlace --replace-fail` (a version bump that rewords a call site
 fails the build rather than silently restoring dead clicks): window targets
 must go through `hl.get_window("address:0x…")`, and DMS passes a bare address
@@ -56,10 +54,9 @@ load that file. Here `hyprland.lua` is a read-only store symlink whose monitors
 come from `monitors.lua` and never loads it — so upstream, every Apply snapped
 straight back.
 
-`dms.nix` patches `DisplayConfigState.qml` so Apply (and revert)
+`dms-package.nix` patches `DisplayConfigState.qml` so Apply (and revert)
 go live over wlr-output-management instead (`WlrOutputService.outputsConfigHeads`
-+ `applyConfiguration`, which 1.6 uses for its Aqueous compositor but not
-Hyprland). Changes are
++ `applyConfiguration`, which upstream doesn't use on Hyprland). Changes are
 session-only: position, mode, scale, rotation and VRR apply and last until
 the next `hyprctl reload` or login. The page's 10-second keep/revert dialog
 still guards it, and revert is live too. Hyprland-only extras (bit depth,
@@ -77,7 +74,7 @@ change to the bar's spacing, the corner radius or the page's settings — 13
 on framework on 2026-11-05) reloaded Hyprland, dropping session-only state
 such as the Displays page's live changes.
 
-`dms.nix` patches `HyprlandService.qml` so only explicit overrides apply,
+`dms-package.nix` patches `HyprlandService.qml` so only explicit overrides apply,
 live over `hyprctl eval`: Custom gaps, the radius and border-size toggles,
 and resize-on-border. Auto and Off keep `hyprland.lua`'s values (gaps 5/10,
 rounding 10, border 2), and with no overrides set DMS no longer touches
@@ -130,13 +127,17 @@ the theme keys. Portrait and landscape outputs come from
 
 What DMS's bar has no widget for:
 
-- scratchpad count, rebuild and keybinds
+- scratchpad count
+- rebuild, keybinds and screen recording — Control Center tiles instead
+  (`nixMonitor`, `keybindsTile`, `quickCapture`; see DMS plugins)
 - volume / network / bluetooth — they live behind its control-centre button
 - camera and mic fold into one privacy indicator (now the island's privacy
-  group); recording has no home
+  group)
 
-Declaring widget lists means per-widget tweaks made in DMS's own GUI are
-overwritten on the next `nixup` — the arrays are replaced, not merged.
+Declaring widget lists means widgets added, removed or reordered in DMS's own
+GUI revert on the next `nixup`. Options set on a widget there survive: the
+merge's `keep()` takes the declared list and, for each widget already on the
+bar, its saved entry, with any options declared here merged over it.
 
 DMS bars can't be replaced wholesale: a `barConfig` carries styling (spacing,
 transparency, corners) alongside its widget arrays. The merge rewrites the
@@ -168,8 +169,10 @@ on to number the workspaces. Since 2.0 it is an option on the
 leaves options set on a bar widget in DMS's GUI in place.
 
 Weather needs a location, and DMS ships none. Auto-locate
-(`useAutoLocation`) geolocates by IP, which keeps a home address out of a
-public repo. DMS caches
+(`useAutoLocation`) asks GeoClue2 (`productivity.nix`) first and falls back to
+ip-api.com. GeoClue's wifi source needs wpa_supplicant, so framework feeds it
+iwd scans through `geoclue-iwd.nix`, and home-desktop (wired; its GeoIP says
+Auckland) pins Christchurch's city centre with `enableStatic`. DMS caches
 resolved coordinates into its own SessionData.
 
 ## Bar transparency and caffeine
@@ -191,7 +194,7 @@ caffeine is on.
 
 ## Dynamic Island
 
-DMS 2.0's island is the centre of both bars (the `island` entry in `dms.nix`).
+The island (new in DMS 2.0) is the centre of both bars (the `island` entry in `dms.nix`).
 Closed, it shows media · clock · weather · notifications · privacy, compact
 size; while something plays it turns to the track. Clicked, it expands in
 place into the Dash (calendar, weather, media, notifications). It also takes
@@ -199,7 +202,7 @@ notification popups, expanded by default, and the volume/brightness OSDs.
 
 DMS hosts an island in a normal bar as a guest of the bar strip, and almost
 every default there assumed an opaque strip and a compositor that doesn't
-animate layer resizes. Each fix is a `dms.nix` patch or setting, commented at
+animate layer resizes. Each fix is a `dms-package.nix` patch or a `dms.nix` setting, commented at
 the site:
 
 - **See-through.** In a normal bar the island draws "band" chrome, the bar
@@ -303,11 +306,17 @@ plugins still work alongside.
 | `dankHyprlandWindows` | launcher — window switcher | all |
 | `dankscale` | control centre (its bar pill unused) — tap toggles Tailscale, the chevron opens the bar popout as a detail page (patched in), Tailscale | tailscale hosts |
 | `deviceBatteries` | bar — lowest peripheral battery (UPower: Bluetooth mice/headsets; Solaar's library for receiver-only Logitech), hidden when no device reports one; its helper runs on a Python env with Solaar, dbus-python, pygobject and pyudev (patched in for the bare `python3`) | all |
+| `quickCapture` | control centre (no bar pill) — screenshots, annotation editor, OCR, QR, recording; `showPicker` IPC command patched in (below) | all |
+| `keybindsTile` | control centre — local (`config/dms/keybindsTile/`), opens the keybind overlay (Super+/) | all |
+| `lanMouseTile` | control centre — local (`config/dms/lanMouseTile/`), starts/stops the lan-mouse user unit | `lanMouse.enable` hosts |
+| `dankClight` | control centre — Clight's levels, pause and settings over its D-Bus API; patched so an icon tap toggles pause from Clight's live `Suspended` | clight hosts |
+| `batteryPlus` | bar + control centre — replaces the built-in battery pill, adding UPower charge history, health and power profiles; patched with a "Charge to 100%" switch (`config/dms/ChargeLimitToggle.qml`) for the EC charge limit | laptops |
 
 The main bar reads workspaces · focused window | Dynamic Island |
 system monitor · `dankKDEConnect` (icon patched to `phonelink`) · `claudeUsage`
 (logo + two rings, no percentages) · device batteries (only with a device) ·
-battery · tray · control centre. Dankscale, Nix Monitor and the idle inhibitor
+battery (`batteryPlus`, laptops) · tray · control centre. Dankscale, Nix
+Monitor, Quick Capture, Keybinds, Lan Mouse, Clight and the idle inhibitor
 are Control Center tiles instead; notifications and privacy live in the
 island. The island is the centre's only entry, which DMS's "index" centring
 mode pins to the exact centre. The plugin pills only fit on the right once
@@ -319,7 +328,8 @@ keys its compiled-QML cache on file path and mtime, and both are unchanged
 across rebuilds (same `plugins/<id>/` path, store mtime 1970), so DMS otherwise
 keeps running the old version of an edited plugin.
 
-Every plugin comes from the `dms-plugin-registry` input's Nix package set.
+Every plugin but the two local tiles (`keybindsTile`, `lanMouseTile`) comes
+from the `dms-plugin-registry` input's Nix package set.
 `dankHyprlandWindows` is patched to pass windows through `hl.get_window()`. `nixMonitor`'s pill (unused, as above) is patched to show the NixOS snowflake (and a status icon
 when update checking is on — it is off here, with generations and store size,
 via `plugin_settings.json`). `nixMonitor` reads its commands from
@@ -344,11 +354,6 @@ floating, centred window, hosted by `config/dms/QuickCapturePicker.qml`. Its
 recording, PDF, OCR and QR tools are in `home.packages`.
 
 ## Known issues
-
-**DMS opened bar popouts on the wrong monitor** (fixed upstream in 1.6).
-`getPreferredBar`'s `break` only left the inner of two loops, so with the
-separate portrait bar `SUPER+W`, the dash and the control centre all landed on
-DP-2. Patched here until 1.6 flattened the loop.
 
 **Optional DMS dependencies** (`dms doctor`):
 

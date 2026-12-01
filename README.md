@@ -30,8 +30,13 @@ modules/
     editor.nix                   #   Zed (primary) + VSCode (backup)
     apps.nix                     #   Kitty, btop, mpv, Zathura
     theme.nix                    #   Dark-mode prefs, Thunar translucency, MIME defaults (Stylix owns the rest, icons included)
+    firefox.nix                  #   Firefox, the browser: extensions, Gruvbox userChrome
+    thunderbird.nix              #   Thunderbird, Gruvbox userChrome
     wm/hyprland.nix              #   Hyprland (compositor-gated)
     wm/dms.nix                   #   DMS desktop shell: bar, panels, notifications (compositor-gated)
+    wm/dms-plugins.nix           #   DMS plugins, pinned and declared
+    wm/outputs.nix               #   Portrait/landscape output split for the bars
+    wm/wallpaper-engine.nix      #   linux-wallpaperengine over awww (wallpaperEngine hosts)
     wm/kanshi.nix                #   Docked/undocked display profiles (laptop)
 home/max/                        # User config entry point + feature files
 overlays/                        # Custom package overrides

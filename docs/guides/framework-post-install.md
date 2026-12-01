@@ -51,7 +51,7 @@ fails, note it in `TODO.md` with the command and its output.
       `hosts/framework/hardware-configuration.nix` as described in
       [nix-install.md](nix-install.md#framework--encrypted-root), commit it,
       and run `nixup`, which should succeed with nothing else changing.
-- [ ] **Remove the staged key** from home-desktop:
+- [x] **Remove the staged key** from home-desktop:
       `rm .bootstrap/framework/key.txt` (see `TODO.md`, Secrets).
 
 ---
@@ -264,7 +264,8 @@ ls -l /lib64/ld-linux-x86-64.so.2
    `sudo sbctl enroll-keys -m -f`. The Framework's way in, "Erase all
    Secure Boot Settings", wipes the dbx too, and fwupd can't put it back
    (no version to upgrade from). Restore it by hand before enrolling the
-   TPM: see "Framework dbx updates are manual" in `TODO.md`.
+   TPM: see "Framework dbx: confirm fwupd applies the next one" in `TODO.md`
+   (Up next), which has the manual steps.
 3. Uncomment `loader.limine.secureBoot.enable = true;` in
    `hosts/framework/default.nix`, then run `nixup`.
 4. In the BIOS, leave Setup Mode and enable Secure Boot.

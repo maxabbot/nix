@@ -41,7 +41,7 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 - **awww** — wallpaper daemon
 - **DMS lock** — lockscreen (DankMaterialShell's own, via `loginctl lock-session`); triggered on idle (5 min), suspend and Super+L
 - **hypridle** — idle daemon; locks at 5 min, suspends at 15 min
-- **Gammastep** — night light; lat/long from the system `location` in `base.nix` (Christchurch, shared with Clight), 6500K day → 3500K night
+- **DMS Night Mode** — night light; lat/long from the system `location` in `base.nix` (Christchurch, shared with Clight), 6500K day → 3500K night
 - **Thunar** — file manager (`Super+E`); archive plugin, thumbnail support via tumbler
 - **Yazi** — terminal file manager
 - **Syncthing** — file sync daemon; web UI at `localhost:8384`
@@ -69,6 +69,7 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 | Spotify | Music — patched by Spicetify (`home/max/spicetify.nix`): Gruvbox theme, Full App Display, Shuffle+, vim keys, Hide Podcasts, Lyrics Plus, CSS snippets |
 | Stremio | Streaming |
 | qBittorrent | Torrents |
+| Ladybird | Browser, pre-alpha (from unstable) |
 | Cheese | Webcam |
 | Veracrypt | Encrypted volumes |
 | rclone | Cloud storage sync |
@@ -103,7 +104,7 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 - `curlie` (httpie-style curl), `bruno` (API client), `mkcert`
 - `ffmpeg`, `imagemagick`, `pandoc`
 - `snowsql` (Snowflake CLI), `dbt` with the Snowflake adapter
-- Android Studio, plus Metro's port 8081 open for Expo dev builds (home-desktop only, `expo.nix`)
+- Android Studio, plus Metro's port 8081 open for Expo dev builds (both hosts, `expo.nix`)
 - WinBoat — Windows 11 guest whose apps run as native windows over RDP, for Power BI (framework only, `winboat.nix`)
 - `quickemu` / `quickgui` — VM management without libvirt
 - Podman + Docker-compat aliases (`d ps`, `d images`, etc.)
@@ -123,7 +124,7 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 - **wego** — terminal weather forecast graphs (`wttr` alias hits wttr.in instead)
 - **chafa** — render images/video as terminal graphics
 - **harlequin** — SQL IDE in the terminal (DuckDB/SQLite/Postgres)
-- Games: `2048-in-terminal`, `nudoku` (sudoku), `tetris` (vitetris)
+- Games: `2048-in-terminal`, `nudoku` (sudoku), `tetris` (vitetris), `ttysolitaire` (tty-solitaire), `freesweep` (minesweeper), `chess-tui` — each with a launcher entry
 
 ---
 
@@ -168,6 +169,7 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 - **vkbasalt** — Vulkan post-processing (CAS sharpening, FXAA)
 - **xpadneo** — Xbox controller kernel module (Bluetooth)
 - Wine (WoW64 staging) + winetricks + DXVK
+- Native games: Emilia Pinball, Cataclysm: DDA (tiles), Dwarf Fortress, OpenTTD, Shattered Pixel Dungeon, Widelands, SuperTuxKart
 - `vm.max_map_count` raised for anti-cheat / large games
 
 ---
@@ -186,4 +188,4 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 
 **Gruvbox Material Dark** everywhere — Hyprland borders, DMS, Kitty, tmux, Starship, btop, Zed, Zathura, GTK apps, Qt/Kvantum apps.
 
-Palette: `#282828` bg · `#d4be98` fg · `#7daea3` teal · `#d8a657` yellow · `#ea6962` red · `#a9b665` green · `#d3869b` purple
+Palette: `config/stylix/palette.nix` is the single source of truth for colour values.
