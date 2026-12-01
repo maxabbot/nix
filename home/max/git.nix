@@ -23,10 +23,13 @@ in
       run ${pkgs.openssh}/bin/ssh-keygen -q -t ed25519 -N "" \
         -C "git signing (${git.email})" -f ${signingKey}
     fi
-    # Principal `*`: the key is trusted for any address, so commits made
-    # under the work identity (work.inc) check out too.
-    if [ -z "''${DRY_RUN:-}" ] && [ -e ${signingKey}.pub ]; then
-      printf '* namespaces="git" %s\n' "$(cut -d' ' -f1,2 ${signingKey}.pub)" > ${allowedSigners}
+    # Principal `*`: each key is trusted for any address. The glob also picks
+    # up git-signing-work.pub, the machine-local work key work.inc points at
+    # (GitHub won't take one key on two accounts).
+    if [ -z "''${DRY_RUN:-}" ]; then
+      for pub in ${signingKey}*.pub; do
+        if [ -e "$pub" ]; then printf '* namespaces="git" %s\n' "$(cut -d' ' -f1,2 "$pub")"; fi
+      done > ${allowedSigners}
     fi
   '';
 
