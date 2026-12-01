@@ -409,28 +409,23 @@ hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("[workspace 4 silent] kitty 
 -- window.close, not window.kill: kill SIGKILLs the window's PID, taking every
 -- window of a single-process app (Chrome, kitty) down with it.
 hl.bind(mainMod .. " + Q",         hl.dsp.window.close(),                                             { description = "Close window" })
--- Browsers get fake fullscreen even on Super+F: told they're fullscreen they
--- hide their tabs and toolbar, which is never what this key is for. Their
--- own F11 / a video's fullscreen button still go fully fullscreen. Chrome's
--- PWA windows (chrome-<site>-Default) count as browsers.
-local function isBrowser(class)
-    return class == "firefox" or class == "google-chrome" or (class or ""):match("^chrome%-") ~= nil
-end
+-- Super+F is fake fullscreen for every window: Hyprland fills the monitor
+-- but the app isn't told (client 0), because a told app hides its own UI —
+-- browsers drop tabs and toolbar, GTK/libadwaita apps their header bar. An
+-- app's own F11 / a video's fullscreen button still go fully fullscreen.
 -- fullscreen_state sets a state rather than toggling, so a second press has
 -- to leave explicitly: any fullscreen state (win.fullscreen, Hyprland's
--- side; 0 = none) goes back to tiled, for browsers and everything else.
-local function fullscreenKeepBrowserUi()
+-- side; 0 = none) goes back to tiled.
+local function fullscreenKeepUi()
     local win = hl.get_active_window()
     if not win then return end
     if (win.fullscreen or 0) ~= 0 then
         hl.dispatch(hl.dsp.window.fullscreen_state({ client = 0, internal = 0 }))
-    elseif isBrowser(win.class) then
-        hl.dispatch(hl.dsp.window.fullscreen_state({ client = 0, internal = 2 }))
     else
-        hl.dispatch(hl.dsp.window.fullscreen())
+        hl.dispatch(hl.dsp.window.fullscreen_state({ client = 0, internal = 2 }))
     end
 end
-hl.bind(mainMod .. " + F",         fullscreenKeepBrowserUi,                                           { description = "Fullscreen (browsers keep their UI)" })
+hl.bind(mainMod .. " + F",         fullscreenKeepUi,                                                  { description = "Fullscreen (apps keep their UI)" })
 hl.bind(mainMod .. " + Space",     hl.dsp.window.float({ action = "toggle" }),                        { description = "Toggle float" })
 hl.bind(mainMod .. " + P",         hl.dsp.window.pseudo(),                                            { description = "Pseudo tile" })
 hl.bind(mainMod .. " + J",         hl.dsp.layout("togglesplit"),                                      { description = "Toggle split" })

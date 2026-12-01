@@ -16,7 +16,7 @@ Gruvbox Material Dark · @host@
 | Super + Shift + C | Cava visualiser ² |
 | **Windows** | |
 | Super + Q | Close window |
-| Super + F | Fullscreen (browsers keep tabs + toolbar) |
+| Super + F | Fullscreen (apps keep their toolbars; F11 for full) |
 | Super + Space | Toggle float |
 | Super + P | Pseudo tile |
 | Super + J | Toggle split |
