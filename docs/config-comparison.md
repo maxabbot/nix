@@ -47,7 +47,7 @@ This repo's split is shallower than the references — features aren't composabl
 | Hyprland config | Lua files (+ Nix-generated fragments) | Nix DSL | Lua files |
 | Bar | DMS (Quickshell) | waybar | Quickshell (QML) |
 | CI | GitHub Actions | Hydra (self-hosted) | GitHub Actions |
-| Git signing | None yet | GPG | GPG |
+| Git signing | SSH (per-machine key) | GPG | GPG |
 | Flake framework | Hand-rolled mkHost | Hand-rolled | flake-parts |
 | HM structure | Feature files | Feature directories | Category directories |
 | Module pattern | Import composition (+ base options) | Import composition | Import composition |
@@ -59,7 +59,6 @@ This repo's split is shallower than the references — features aren't composabl
 ### Still to do
 
 **Per-host polish:**
-- **GPG commit signing** — both references sign commits; add a `signingkey` hmArg in `flake.nix` + `programs.gpg` in HM
 - **`nixos-hardware` modules** — low value for `home-desktop` (everything already configured manually); `framework` uses its platform module
 
 **Only matters with multiple real hosts:**

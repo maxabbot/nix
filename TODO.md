@@ -83,7 +83,7 @@ nix run github:nix-community/nixos-anywhere -- \
 ## Future improvements
 
 - [x] **Secrets management** — sops-nix (2026-09-28); key install + password rotation still pending, see Secrets above
-- [ ] **Commit signing** — SSH signing in `home/max/git.nix` (2026-12-01); the key is made on activation, add each machine's `~/.ssh/git-signing.pub` to GitHub as a signing key
+- [ ] **Commit signing** — SSH signing in `home/max/git.nix` (2026-12-01). Live on framework (personal key on maxabbot, work key on maxp42). Still to do: home-desktop — `nixup`, then add its `~/.ssh/git-signing.pub` to maxabbot as a *Signing Key*
 - [x] **Backups** — `restic` → Backblaze B2 (home-desktop + framework), live 2026-11-26
 - [x] **Pin Stylix** — on `release-26.05` (2026-11-30); master's new Noctalia target broke eval on HM 26.05. Release-check overrides and the kmscon/regreet `disabledModules` workaround removed
 - [x] **Decide what `plymouth.nix` is for** — imported on both hosts, themed by Stylix instead of the adi1090x "spin" theme.
