@@ -6,6 +6,8 @@
 # Usage: shortcuts-wallpaper.sh <connector>     e.g. shortcuts-wallpaper.sh DP-2
 set -euo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
 OUTPUT="${1:?usage: shortcuts-wallpaper.sh <connector>}"
 
 SRC="$HOME/.config/hypr/shortcuts.md"
@@ -33,8 +35,7 @@ mkdir -p "$CACHE"
 STAMP="$PNG.src"
 want_stamp=$(readlink -f "$SRC" "$CSS")
 if [[ -s "$PNG" && -f "$STAMP" && "$(cat "$STAMP")" == "$want_stamp" ]]; then
-  exec awww img "$PNG" --outputs "$OUTPUT" --resize crop \
-    --transition-type wipe --transition-fps 60
+  exec awww img "$PNG" --outputs "$OUTPUT" "${AWWW_FX[@]}"
 fi
 
 # Split markdown at the first ## heading that should start the right column.
@@ -92,5 +93,4 @@ google-chrome-stable \
 printf '%s\n' "$want_stamp" >"$STAMP"
 
 # Image is already 2160x3840, so crop is an exact 1:1 fit on the rotated output.
-awww img "$PNG" --outputs "$OUTPUT" --resize crop \
-  --transition-type wipe --transition-fps 60
+awww img "$PNG" --outputs "$OUTPUT" "${AWWW_FX[@]}"

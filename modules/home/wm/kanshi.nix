@@ -1,6 +1,6 @@
 # modules/home/wm/kanshi.nix — Kanshi automatic display switching for docked laptop setups.
 #
-# Produces three profiles:
+# Produces these profiles:
 #   undocked    — internal display only (at its docked position)
 #   docked      — left 1440p | right 1440p, internal below (centred)
 #   docked-lid  — docked with the internal display off. Both docked profiles
@@ -52,9 +52,30 @@ let
       wh = lib.splitString "x" (lib.head (lib.splitString "@" mode));
     in
     map (d: builtins.floor (builtins.fromJSON d / scale + 0.5)) wh;
-  internalPos = map lib.toInt (
-    lib.splitString "," (if hasDocked then k.docked.laptopPosition else "0,0")
-  );
+  # The internal panel sits at its docked position in every profile. Alone,
+  # its position is irrelevant, so keep the docked one: Hyprland restores each
+  # output's last kanshi position on replug, and an undocked 0,0 would sit
+  # under the returning left monitor (also 0,0) until kanshi re-applies
+  # docked, long enough for Hyprland's overlap warning to fire.
+  internalPosition = if hasDocked then k.docked.laptopPosition else "0,0";
+  internalPos = map lib.toInt (lib.splitString "," internalPosition);
+
+  internalOn = {
+    criteria = k.internal.output;
+    status = "enable";
+    inherit (k.internal) mode scale;
+    position = internalPosition;
+  };
+  internalOff = {
+    criteria = k.internal.output;
+    status = "disable";
+  };
+  # Whatever else is connected, left as Hyprland's catch-all rule set it.
+  anyOther = {
+    criteria = "*";
+    status = "enable";
+  };
+  profile = name: outputs: { profile = { inherit name outputs; }; };
   internalW = lib.head (logical k.internal.mode k.internal.scale);
   tvSize = logical k.tv.mode k.tv.scale;
   tvPosition = "${toString (lib.head internalPos + (internalW - lib.head tvSize) / 2)},${
@@ -175,118 +196,33 @@ in
       enable = true;
       # `settings` (list of sections) replaces the deprecated `profiles` attrset.
       settings = [
-        {
-          profile = {
-            name = "undocked";
-            outputs = [
-              {
-                criteria = k.internal.output;
-                status = "enable";
-                mode = k.internal.mode;
-                # Alone, its position is irrelevant, so keep the docked one.
-                # Hyprland restores each output's last kanshi position on
-                # replug: an undocked 0,0 here sits under the returning
-                # left monitor (also 0,0) until kanshi re-applies docked,
-                # long enough for Hyprland's overlap warning to fire.
-                position = if hasDocked then k.docked.laptopPosition else "0,0";
-                scale = k.internal.scale;
-              }
-            ];
-          };
-        }
+        (profile "undocked" [ internalOn ])
       ]
       ++ lib.optionals hasDocked [
-        {
-          profile = {
-            name = "docked";
-            outputs = externals ++ [
-              {
-                criteria = k.internal.output;
-                status = "enable";
-                mode = k.internal.mode;
-                position = k.docked.laptopPosition;
-                scale = k.internal.scale;
-              }
-            ];
-          };
-        }
-        {
-          profile = {
-            name = "docked-lid";
-            outputs = externals ++ [
-              {
-                criteria = k.internal.output;
-                status = "disable";
-              }
-            ];
-          };
-        }
+        (profile "docked" (externals ++ [ internalOn ]))
+        (profile "docked-lid" (externals ++ [ internalOff ]))
       ]
       ++ lib.optionals hasTv [
-        {
-          profile = {
-            name = "tv";
-            outputs = [
-              {
-                criteria = k.internal.output;
-                status = "enable";
-                mode = k.internal.mode;
-                position = if hasDocked then k.docked.laptopPosition else "0,0";
-                scale = k.internal.scale;
-              }
-              tvOutput
-            ];
-          };
-        }
-        {
-          profile = {
-            name = "tv-lid";
-            outputs = [
-              {
-                criteria = k.internal.output;
-                status = "disable";
-              }
-              tvOutput
-            ];
-          };
-        }
+        (profile "tv" [
+          internalOn
+          tvOutput
+        ])
+        (profile "tv-lid" [
+          internalOff
+          tvOutput
+        ])
       ]
       # Internal first, so the wildcard can only take the other output. The
       # non-lid profile comes first: kanshi picks the first match by itself.
       ++ [
-        {
-          profile = {
-            name = "external";
-            outputs = [
-              {
-                criteria = k.internal.output;
-                status = "enable";
-                mode = k.internal.mode;
-                position = if hasDocked then k.docked.laptopPosition else "0,0";
-                scale = k.internal.scale;
-              }
-              {
-                criteria = "*";
-                status = "enable";
-              }
-            ];
-          };
-        }
-        {
-          profile = {
-            name = "external-lid";
-            outputs = [
-              {
-                criteria = k.internal.output;
-                status = "disable";
-              }
-              {
-                criteria = "*";
-                status = "enable";
-              }
-            ];
-          };
-        }
+        (profile "external" [
+          internalOn
+          anyOther
+        ])
+        (profile "external-lid" [
+          internalOff
+          anyOther
+        ])
       ];
     };
   };

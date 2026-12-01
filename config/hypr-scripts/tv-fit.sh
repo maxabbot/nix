@@ -26,6 +26,8 @@
 
 set -euo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
 KANSHI_WAIT=30
 MIN_DIAG_IN=32
 
@@ -35,11 +37,7 @@ since=$(($(date +%s) - 1))
 sleep 1
 
 # Wait for kanshi's modeset (as dock-kick.sh does), so its profile is current.
-for _ in $(seq "$KANSHI_WAIT"); do
-    journalctl --user -u kanshi --since "@$since" -o cat -q 2>/dev/null |
-        grep -q '^configuration for profile .* applied' && break
-    sleep 0.1
-done
+wait_kanshi_applied "$since" "$KANSHI_WAIT"
 
 profile=$(kanshictl status 2>/dev/null | jq -r '.current_profile // empty')
 case "$profile" in

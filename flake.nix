@@ -277,7 +277,6 @@
               # DP-3: primary 1440p gaming monitor (right), placed past DP-2's 1440 logical
               # width. y = 0 so the two panels' top edges line up.
               primary = "DP-3,2560x1440@165,1440x0,1";
-              primaryName = "DP-3";
             };
             # The laptop sits to the right of the desk; its keyboard/mouse are
             # shared via lan-mouse (see home/max/lan-mouse.nix). Swap position
@@ -319,7 +318,6 @@
             # with `wlr-randr` (the panel is eDP-1 on every Framework 13 so far).
             monitors = {
               primary = "eDP-1,2880x1920@120,0x0,2";
-              primaryName = "eDP-1";
               secondary = null;
               # Any other screen (a hot desk, a TV): its preferred mode at auto
               # scale, centred above the panel like the office desk. kanshi's

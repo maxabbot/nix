@@ -13,6 +13,8 @@
 
 set -euo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
 SESSION="${XDG_STATE_HOME:-$HOME/.local/state}/dms/session.json"
 # Runtime dir, not state: wallpaper.lua resets awww to the host wallpaper at every
 # login, so a stamp that outlived the session would wrongly skip re-applying.
@@ -33,8 +35,7 @@ apply() {
     case "$src" in
         "") return 0 ;;
         \#*) awww clear "${src#\#}" --outputs "$output" ;;
-        *) awww img "$src" --outputs "$output" --resize crop \
-            --transition-type wipe --transition-fps 60 ;;
+        *) awww img "$src" --outputs "$output" "${AWWW_FX[@]}" ;;
     esac
 }
 

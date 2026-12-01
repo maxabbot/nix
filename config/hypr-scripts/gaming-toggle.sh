@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Gaming mode toggle for Hyprland
 # Stops the desktop shell (bar, notifications), disables blur+animations, and drops every other
 # screen out of the layout entirely, so the gaming panel is the only display
@@ -25,7 +25,7 @@
 # whenever it counts zero, which is a normal answer here.
 set -uo pipefail
 
-GAMING_STATE_FILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hyprland-gaming-mode"
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # The host's primary (gaming) and secondary connectors, passed by hyprland.lua's
 # Super+Shift+G bind from the Nix-generated monitors.lua. Either can be empty:
@@ -74,16 +74,19 @@ if [ -f "$GAMING_STATE_FILE" ]; then
     # (seen 2026-11-26 on home-desktop's DP-2, the portrait 4K: no signal
     # until a DPMS off/on cycle — the same stale-CRTC symptom dock-kick.sh
     # handles on the framework's dock). Nothing can tell lit from dark, so
-    # kick every output this script parked. hl.dsp.dpms toggles whatever
-    # state it is given (see dpms.sh), so act on the reported status.
+    # kick every output this script parked that came back lit, through
+    # dpms.sh (state-checked, traced), as dock-kick.sh does.
+    lit=()
     for m in "${parked[@]}"; do
         [ -n "$m" ] || continue
         status=$(hyprctl monitors -j | jq -r --arg n "$m" '.[] | select(.name == $n) | .dpmsStatus')
-        [ "$status" = "true" ] || continue
-        hyprctl dispatch "hl.dsp.dpms{monitor=\"$m\", state=\"toggle\"}" >/dev/null 2>&1
-        sleep 1
-        hyprctl dispatch "hl.dsp.dpms{monitor=\"$m\", state=\"toggle\"}" >/dev/null 2>&1
+        [ "$status" = "true" ] && lit+=("$m")
     done
+    if [ ${#lit[@]} -gt 0 ]; then
+        bash "$(dirname "${BASH_SOURCE[0]}")/dpms.sh" off "${lit[@]}"
+        sleep 1
+        bash "$(dirname "${BASH_SOURCE[0]}")/dpms.sh" on "${lit[@]}"
+    fi
 
     # Restore compositor effects. `hyprctl keyword` doesn't work with the Lua
     # config parser ("keyword can't work with non-legacy parsers") — use eval

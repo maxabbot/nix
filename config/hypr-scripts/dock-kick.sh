@@ -24,6 +24,8 @@
 
 set -euo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
 SETTLE=1
 KANSHI_WAIT=30
 DIR="${XDG_RUNTIME_DIR:-/tmp}/hypr"
@@ -46,23 +48,14 @@ fi
 
 systemctl --user is-active --quiet kanshi || exit 0
 
-token="$$-$(date +%s%N)"
-printf '%s\n' "$token" >"$STAMP"
 since=$(( $(date +%s) - 1 ))
-
-sleep "$SETTLE"
-
-[[ "$(cat "$STAMP" 2>/dev/null)" == "$token" ]] || exit 0
+newest_wins "$STAMP" "$SETTLE" || exit 0
 
 # Kick after kanshi's modeset, not before it, or kanshi's own modeset could
 # leave the outputs dark again. It usually lands about a second after
 # connect: go as soon as kanshi logs it, or give up waiting after
 # $KANSHI_WAIT tenths of a second (an event kanshi applied nothing for).
-for _ in $(seq "$KANSHI_WAIT"); do
-    journalctl --user -u kanshi --since "@$since" -o cat -q 2>/dev/null \
-        | grep -q '^configuration for profile .* applied' && break
-    sleep 0.1
-done
+wait_kanshi_applied "$since" "$KANSHI_WAIT"
 
 present=$(externals)
 touch "$SEEN"

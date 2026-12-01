@@ -3,7 +3,7 @@
 # wallpaper-redress.sh — put the cheat-sheet back when its monitor returns.
 #
 # awww re-attaches a hotplugged output with the last image that was set for
-# *all* outputs — the leaves — so the portrait cheat-sheet is silently lost
+# *all* outputs — the host wallpaper — so the portrait cheat-sheet is lost
 # whenever that monitor is unplugged or power-cycled. Called from the
 # monitor.added handler in config/hypr/hyprland.lua.
 #
@@ -13,6 +13,8 @@
 # Usage: wallpaper-redress.sh <connector>
 
 set -euo pipefail
+
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 OUTPUT="${1:-}"
 [[ -n "$OUTPUT" ]] || exit 0
@@ -43,8 +45,7 @@ done
 # A host with its own portrait image (wallpaperPortrait) gets that back instead.
 if [[ -e "$PORTRAIT" ]]; then
     [[ "$line" == *"$PORTRAIT"* ]] && exit 0
-    exec awww img "$PORTRAIT" --outputs "$OUTPUT" --resize crop \
-        --transition-type wipe --transition-fps 60
+    exec awww img "$PORTRAIT" --outputs "$OUTPUT" "${AWWW_FX[@]}"
 fi
 
 # Already right — the event was for the other monitor.

@@ -13,17 +13,11 @@ set -euo pipefail
 
 SETTLE=2
 STAMP="${XDG_RUNTIME_DIR:-/tmp}/hypr/hotplug-calm"
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+newest_wins "$STAMP" "$SETTLE" || exit 0
 # gaming-toggle.sh keeps animations off for the whole of gaming mode, and
 # its own monitor disabling fires these same events.
-GAMING_STATE_FILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hyprland-gaming-mode"
-
-mkdir -p "$(dirname "$STAMP")"
-token="$$-$(date +%s%N)"
-printf '%s\n' "$token" >"$STAMP"
-
-sleep "$SETTLE"
-
-[[ "$(cat "$STAMP" 2>/dev/null)" == "$token" ]] || exit 0
 [[ -f "$GAMING_STATE_FILE" ]] && exit 0
 
 # eval, not keyword — keyword is rejected by the Lua config parser.

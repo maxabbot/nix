@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # resume-probe.sh — capture what the session looks like across a resume.
 #
 # Exists because the 2026-09-09 resume failure could not be diagnosed after the

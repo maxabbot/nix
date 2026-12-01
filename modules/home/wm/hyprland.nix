@@ -41,7 +41,12 @@ let
 
   # A rotated secondary carries its own portrait image or the cheat-sheet.
   secRotated =
-    cfg.monitors.secondary != null && builtins.length (lib.splitString "," cfg.monitors.secondary) >= 6;
+    cfg.monitors.secondary != null
+    && (import ./outputs.nix { inherit lib; } cfg).isPortrait cfg.monitors.secondary;
+
+  # Every `awww img`: fill the output, wipe in. The hypr scripts share the same
+  # flags (AWWW_FX in config/hypr-scripts/lib.sh).
+  awwwFx = "--resize crop --transition-type wipe --transition-fps 60";
 
   # Sets the desktop wallpaper (day or night) on every output but a rotated
   # secondary. With wallpaperNight set, night is sunset to sunrise as DMS's
@@ -103,7 +108,7 @@ let
         ((''${#outs[@]})) || exit 0
         args=(--outputs "$(IFS=,; echo "''${outs[*]}")")
       ''}
-      awww img "$img" "''${args[@]}" --resize crop --transition-type wipe --transition-fps 60
+      awww img "$img" "''${args[@]}" ${awwwFx}
 
       mkdir -p "$(dirname "$state")"
       printf '%s' "$phase" > "$state"
@@ -117,12 +122,10 @@ let
   # allocations — is only ordered After= that same unit, so it has not even
   # started when hypridle acts on the signal. Waking and re-rendering inside
   # that window can wedge a lock screen that survived the suspend (it was
-  # hyprlock then): its resource gatherer stops completing, it commits no
-  # further frames, and
-  # ext-session-lock then obliges the compositor to paint black. Screens lit,
-  # nothing on them, no crash to show for it, and after_sleep_cmd's pidof guard
-  # kept the wedged instance rather than replacing it (seen 2026-09-03 16:25;
-  # the identical resume 70 minutes earlier was fine, hence a race).
+  # hyprlock then): it stops committing frames, and ext-session-lock then
+  # obliges the compositor to paint black — screens lit, nothing on them, no
+  # crash to show for it (seen 2026-09-03 16:25; the identical resume 70
+  # minutes earlier was fine, hence a race).
   #
   # Two phases, because the job is still queued when the signal lands: up to 1 s
   # for it to reach "activating", then up to 10 s for it to leave. Both are
@@ -318,12 +321,11 @@ let
   '';
 
   # The generated wallpaper.lua content — per-output awww invocations.
-  # All outputs crop-fill the host wallpaper; a rotated/portrait secondary is
-  # then overridden with a rendered SHORTCUTS.md cheat-sheet
-  # (see config/hypr-scripts/shortcuts-wallpaper.sh).
+  # hypr-wallpaper sets the host wallpaper on every output but a rotated
+  # secondary, which gets its own: wallpaperPortrait, else a rendered
+  # SHORTCUTS.md cheat-sheet (config/hypr-scripts/shortcuts-wallpaper.sh).
   wallpaperLua =
     let
-      transition = "--transition-type wipe --transition-fps 60";
       # awww-daemon is exec'd just before this file is required, and exec_cmd
       # doesn't wait for it: an `awww img` that lands before the daemon's socket
       # is up fails, and the daemon then restores its per-output cache instead.
@@ -341,7 +343,7 @@ let
       hl.exec_cmd("${waitDaemon}bash ~/.config/hypr/scripts/shortcuts-wallpaper.sh ${secName}")
     ''
     + lib.optionalString (secRotated && cfg.wallpaperPortrait != null) ''
-      hl.exec_cmd("${waitDaemon}awww img ~/.config/hypr/wallpaper-portrait.png --outputs ${secName} --resize crop ${transition}")
+      hl.exec_cmd("${waitDaemon}awww img ~/.config/hypr/wallpaper-portrait.png --outputs ${secName} ${awwwFx}")
     '';
 in
 {
@@ -405,8 +407,10 @@ in
       };
       primaryName = lib.mkOption {
         type = lib.types.str;
-        default = "";
-        description = "Connector name of the primary monitor, e.g. DP-3. Used to pin workspaces.";
+        default =
+          if cfg.monitors.primary != null then lib.head (lib.splitString "," cfg.monitors.primary) else "";
+        defaultText = lib.literalExpression ''"<connector of monitors.primary>"'';
+        description = "Connector name of the primary (gaming) monitor, e.g. DP-3: games open there and it is the XWayland RANDR primary. \"\" = none.";
       };
       secondary = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
@@ -519,7 +523,7 @@ in
               ${lib.optionalString (cfg.wallpaperPortrait != null && secRotated) ''
                 run env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wd" ${awww} img \
                   "${config.xdg.configHome}/hypr/wallpaper-portrait.png" --outputs ${secName} \
-                  --resize crop --transition-type wipe --transition-fps 60 || true
+                  ${awwwFx} || true
               ''}
             done
             run mkdir -p "$(dirname "$state")"

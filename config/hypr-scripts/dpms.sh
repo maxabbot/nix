@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # dpms.sh — the one place that drives Hyprland monitor DPMS state.
 #
 # Two constraints shape everything below:
@@ -37,8 +37,8 @@
 # back after blanking the screen you were looking at.
 set -euo pipefail
 
-# Set by gaming-toggle.sh for as long as gaming mode is on.
-GAMING_STATE_FILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hyprland-gaming-mode"
+# GAMING_STATE_FILE (lib.sh): set by gaming-toggle.sh while gaming mode is on.
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # Every hyprctl below is deliberately silenced, which meant that for a long time
 # this script's decisions left no trace anywhere — and "it decided to do nothing"

@@ -21,6 +21,8 @@
 
 set -euo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
 SCRIPTS_DIR="$(dirname "${BASH_SOURCE[0]}")"
 CHEATSHEET="shortcuts-wallpaper.png"
 
@@ -49,8 +51,7 @@ else
         [[ "$line" == *"currently displaying: color: 000000" ]] || continue
         output=${line#: }
         output=${output%%:*}
-        awww img "$src" --outputs "$output" --resize crop \
-            --transition-type wipe --transition-fps 60
+        awww img "$src" --outputs "$output" "${AWWW_FX[@]}"
     done <<<"$state"
 fi
 
