@@ -26,10 +26,10 @@ let
   # that is already listed isn't copied twice.
   wallpaperSeeds = lib.listToAttrs (
     map (src: lib.nameValuePair (builtins.unsafeDiscardStringContext (baseNameOf src)) src) (
-      [
-        ../../../config/wallpapers/leaves-wall.png
-        ../../../config/wallpapers/waterfall-3.jpg
-        ../../../config/wallpapers/cave.jpg
+      map (name: ../../../config/wallpapers + "/${name}") (
+        builtins.attrNames (builtins.readDir ../../../config/wallpapers)
+      )
+      ++ [
         "${pkgs.gruvbox-wallpapers}/rainbow-nix.png"
         "${pkgs.gruvbox-wallpapers}/rainbow-framework.png"
         cfg.wallpaper
@@ -436,7 +436,12 @@ in
     # lands in hm-session-vars.sh, which zsh sources but the user manager never
     # sees, so the vars go to both (systemd.user.sessionVariables is set in the
     # systemd.user block below).
-    home.sessionVariables = sessionTools;
+    home = {
+      sessionVariables = sessionTools;
+      # On PATH for the hypr scripts that put the host wallpaper back
+      # (gaming-toggle.sh, wallpaper-fill.sh) — day or night, as at login.
+      packages = [ hyprWallpaper ];
+    };
 
     xdg.configFile = {
       # ── Store-symlinked scripts (gaming-toggle, dpms, wallpaper, …) ─────────

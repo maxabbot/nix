@@ -18,7 +18,8 @@ in
     # ── Kitty terminal ─────────────────────────────────────────────────────────────
     # Accent colours come from the palette here (Stylix's kitty target is off,
     # see stylix.nix); the font is fontconfig's monospace default, which Stylix
-    # sets. The 16 ANSI slots are what themes every terminal app that uses named
+    # sets, at kitty's stock 11pt (Stylix's 13pt terminal size was tried and
+    # rejected 2026-12-01). The 16 ANSI slots are what themes every terminal app that uses named
     # colours (VisiData via home/max/tui-themes.nix, Claude Code's ANSI theme,
     # fastfetch…). Background, text and the black/white slots stay kitty's
     # neutral stock values: Gruvbox's warm greys and beige looked muddy over the

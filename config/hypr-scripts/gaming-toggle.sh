@@ -92,15 +92,15 @@ if [ -f "$GAMING_STATE_FILE" ]; then
 
     # awww keeps its per-output images across a disable/enable cycle (a DPMS
     # cycle, by contrast, drops them), so only redress the desktop if something
-    # actually came back bare: the host wallpaper on every output, then the
-    # secondary's own back over it. wallpaper-redress.sh decides what that is
+    # actually came back bare: the host wallpaper (day or night, per
+    # hypr-wallpaper) on every output, then the secondary's own back over it. wallpaper-redress.sh decides what that is
     # — the host's portrait image, else the cheat-sheet — and leaves a
     # secondary that isn't rotated alone. Backgrounded — the cheat-sheet can
     # re-render through headless Chrome and shouldn't hold up the toggle.
     live_count=$(hyprctl monitors -j | jq 'length')
     dressed_count=$(awww query 2>/dev/null | grep -c 'displaying: image:')
     if [ "${dressed_count:-0}" -lt "${live_count:-0}" ]; then
-        awww img ~/.config/hypr/wallpaper.png --resize crop --transition-type wipe --transition-fps 60
+        hypr-wallpaper --force
         bash ~/.config/hypr/scripts/wallpaper-redress.sh "$SEC_MON" &
         disown
     fi

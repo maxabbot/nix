@@ -71,7 +71,6 @@ in
         # NixOS package management (replaces pacman/yay)
         nixup = "nh os switch /etc/nixos";
         nixsrch = "nix search nixpkgs";
-        nixshell = "nix shell nixpkgs#";
         nixtmp = "nix-shell -p";
         # Same retention as base.nix's weekly programs.nh.clean timer — a raw
         # nix-collect-garbage -d here would wipe every rollback generation.
@@ -197,6 +196,13 @@ in
           fi
         }
 
+        # nixshell hello ripgrep -c rg … → nix shell nixpkgs#hello nixpkgs#ripgrep -c rg …
+        # Package names up to the first flag get the prefix; the rest passes through.
+        nixshell() {
+          local -a pkgs
+          while (( $# )) && [[ $1 != -* ]]; do pkgs+=("nixpkgs#$1"); shift; done
+          nix shell "''${pkgs[@]}" "$@"
+        }
         qfind()  { find . -iname "*$1*"; }
         psgrep() { ps aux | grep -v grep | grep -i -e VSZ -e "$1"; }
         gcl()    { git clone "$1" && cd "$(basename "$1" .git)"; }

@@ -225,8 +225,8 @@ user. It should work, since the guest is plain Windows 11, but it's untested.
   /dev/bus/usb/NNN/NNN`. Windows itself is fine. Fix (2026-11-05): delete the
   `- /dev/bus/usb` line (passthrough doesn't work under Podman anyway), then
   recreate the container from `~/.winboat`: `podman rm WinBoat` and
-  `podman-compose -f podman-compose.yml up -d` (`podman-compose` is only on
-  WinBoat's wrapped PATH, so call it by store path). The disk image lives in
+  `podman-compose -f podman-compose.yml up -d` (on PATH via `podman.nix`
+  since 2026-12-01). The disk image lives in
   the install folder, not the container, so this loses nothing. WinBoat may
   restore the line when its settings change; check the file first if the
   error returns.

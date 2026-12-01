@@ -29,22 +29,15 @@ fi
 [[ -z "$selected" ]] && exit 0
 
 selected_name=$(basename "$selected" | tr '.' '_' | tr ' ' '_')
-tmux_running=$(pgrep -x tmux)
 
-# Not inside tmux and tmux isn't running — start a fresh session
-if [[ -z "${TMUX:-}" ]] && [[ -z "$tmux_running" ]]; then
-  tmux new-session -s "$selected_name" -c "$selected"
-  exit 0
-fi
-
-# Session doesn't exist yet — create it detached
+# has-session asks the server itself, so this also covers "no server yet".
 if ! tmux has-session -t "=$selected_name" 2>/dev/null; then
   tmux new-session -ds "$selected_name" -c "$selected"
 fi
 
 # Switch to it (works from inside or outside tmux)
 if [[ -n "${TMUX:-}" ]]; then
-  tmux switch-client -t "$selected_name"
+  tmux switch-client -t "=$selected_name"
 else
-  tmux attach-session -t "$selected_name"
+  tmux attach-session -t "=$selected_name"
 fi

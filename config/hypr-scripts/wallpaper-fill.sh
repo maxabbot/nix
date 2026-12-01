@@ -10,17 +10,18 @@
 # and restores them itself on later hotplugs.
 #
 # A bare output copies what a dressed one is showing, so a pick from a shell's
-# wallpaper picker carries over rather than being reset to the leaves. The
-# portrait cheat-sheet is never copied. Called from the monitor.added handler
-# in config/hypr/hyprland.lua; the optional argument is the portrait secondary,
-# handed on to wallpaper-redress.sh afterwards so the two never race.
+# wallpaper picker carries over rather than being reset to the host wallpaper.
+# The portrait cheat-sheet is never copied. With nothing dressed to copy,
+# hypr-wallpaper sets the host wallpaper for the current day/night phase.
+# Called from the monitor.added handler in config/hypr/hyprland.lua; the
+# optional argument is the portrait secondary, handed on to
+# wallpaper-redress.sh afterwards so the two never race.
 #
 # Usage: wallpaper-fill.sh [secondary-connector]
 
 set -euo pipefail
 
 SCRIPTS_DIR="$(dirname "${BASH_SOURCE[0]}")"
-FALLBACK="$HOME/.config/hypr/wallpaper.png"
 CHEATSHEET="shortcuts-wallpaper.png"
 
 mapfile -t outputs < <(hyprctl monitors -j | jq -r '.[].name')
@@ -38,17 +39,20 @@ for _ in $(seq 20); do
 done
 
 src=$(sed -n 's/.*currently displaying: image: //p' <<<"$state" | grep -vF "$CHEATSHEET" | head -n1 || true)
-[[ -n "$src" ]] || src=$FALLBACK
 
-# awww's never-drawn state. A solid black picked deliberately in a shell's
-# picker looks the same and would be overwritten — an accepted edge case.
-while IFS= read -r line; do
-    [[ "$line" == *"currently displaying: color: 000000" ]] || continue
-    output=${line#: }
-    output=${output%%:*}
-    awww img "$src" --outputs "$output" --resize crop \
-        --transition-type wipe --transition-fps 60
-done <<<"$state"
+if [[ -z "$src" ]]; then
+    hypr-wallpaper --force
+else
+    # awww's never-drawn state. A solid black picked deliberately in a shell's
+    # picker looks the same and would be overwritten — an accepted edge case.
+    while IFS= read -r line; do
+        [[ "$line" == *"currently displaying: color: 000000" ]] || continue
+        output=${line#: }
+        output=${output%%:*}
+        awww img "$src" --outputs "$output" --resize crop \
+            --transition-type wipe --transition-fps 60
+    done <<<"$state"
+fi
 
 if [[ -n "${1:-}" ]]; then
     exec bash "$SCRIPTS_DIR/wallpaper-redress.sh" "$1"

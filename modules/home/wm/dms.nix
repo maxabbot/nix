@@ -985,7 +985,7 @@ let
   # bar widgets (they live behind its control centre button), and camera + mic
   # fold into one privacyIndicator.
   #
-  # DMS's own default barConfigs[0], copied verbatim from dux-shell 2.0.0's
+  # DMS's own default barConfigs[0], copied verbatim from dux-shell 2.1.2's
   # Common/settings/SettingsSpec.js. Only used to seed a settings.json that has
   # no barConfigs yet — see the activation script below.
   #
@@ -997,7 +997,7 @@ let
   # nothing renders at all.
   #
   # Re-check this against SettingsSpec.js when bumping dms-shell: keys added
-  # upstream after 2.0.0 would land undefined on a first-run seed.
+  # upstream after 2.1.2 would land undefined on a first-run seed.
   dmsDefaultBar = {
     id = "default";
     name = "Main Bar";
@@ -1081,6 +1081,7 @@ let
     shadowDirectionMode = "inherit";
     shadowDirection = "top";
     clickThrough = false;
+    hideOnFullscreen = false;
     hoverPopouts = false;
     hoverPopoutDelay = 150;
   };
@@ -1240,7 +1241,7 @@ let
       "darkMode"
       "runningApps"
     ];
-    # DMS's own default list (dux-shell 2.0.0's SettingsSpec.js), the drops
+    # DMS's own default list (dux-shell 2.1.2's SettingsSpec.js), the drops
     # above still in it. Only seeds a settings.json DMS hasn't saved one to:
     # until then it shows this list, and filtering needs something to filter.
     controlCenterDefault =
@@ -1257,8 +1258,8 @@ let
         (small "settings" 1)
         (small "lock" 1)
         (small "power" 1)
-        (tile "brightnessSlider" 4)
-        (tile "volumeSlider" 4)
+        (small "brightnessSlider" 4)
+        (small "volumeSlider" 4)
         (tile "wifi" 4)
         (tile "bluetooth" 4)
         (tile "audioOutput" 4)
