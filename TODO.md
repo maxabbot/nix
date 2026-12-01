@@ -23,7 +23,7 @@ cp /mnt/etc/nixos/hardware-configuration.nix hosts/<name>/hardware-configuration
   - ~~Install each host's age key~~ — done: both hosts have `/var/lib/sops-nix/key.txt` (framework's confirmed against `.sops.yaml` 2026-11-26) and the staged `.bootstrap/` copies are deleted
   - Rotate the password (the old hash is in git history): `passwd` on each machine, then store the new hash so fresh installs get it — `sops set secrets/common.yaml '["max-password-hash"]' "\"$(mkpasswd -m yescrypt)\""` (`secrets/common.yaml` already holds a real yescrypt hash, checked 2026-10-29; make sure it's the rotated one)
   - ~~Back up the admin key~~ — done 2026-11-26: the admin key and both workstations' restic repo passwords are in the password manager
-- Populate `sshKeys` in `custom.base` before enabling `services.openssh` for remote login
+- Maybe: SSH into home-desktop (e.g. from framework). Undecided how — `sshKeys` in `custom.base` + `services.openssh`, or Tailscale SSH (no sshd, tailnet ACLs). Either way, populate `sshKeys` before enabling `services.openssh`
 
 ---
 
@@ -49,20 +49,28 @@ nix run github:nix-community/nixos-anywhere -- \
 
 ## Post-install checklist
 
-- [ ] Hyprland starts, DMS greeter appears on correct monitor
-- [ ] DMS bar visible with correct Gruvbox colours
-- [ ] DMS launcher opens with `Super+D`
-- [ ] Gruvbox Material theme applied in GTK apps
-- [ ] Kitty opens with correct font and colours
-- [ ] `git log` shows Gruvbox delta diffs
-- [ ] `nixup` alias works
-- [ ] Night light activates at sunset (Gammastep)
-- [ ] Podman/Docker alias works (`d ps`)
-- [ ] `nvidia-smi` shows GPU
+A smoke test for a fresh install; framework's full list is in [`docs/guides/framework-post-install.md`](docs/guides/framework-post-install.md). Both current hosts have passed it.
+
+All hosts:
+
+- [ ] DMS greeter (dux-greeter) appears on the right monitor; logging in starts Hyprland
+- [ ] DMS bar shows with Gruvbox colours; `Super+D` opens the launcher
+- [ ] Gruvbox Material in GTK and Qt apps; kitty has the right font and colours
+- [ ] `git log -p` pages through delta with the Gruvbox diff tints
+- [ ] `nixup` rebuilds
+- [ ] Night mode comes on at sunset (DMS)
+- [ ] `notify-send test` shows a DMS notification
+- [ ] `d ps` works (podman)
+- [ ] Syncthing UI at `localhost:8384`, peers connected over the tailnet
+- [ ] `sudo tailscale up --operator=max` done; sops secrets decrypt (`sudo ls /run/secrets` lists them)
+- [ ] restic: first snapshot taken, `restic-home` restore tested
+- [ ] Commit signing: `~/.ssh/git-signing.pub` added to GitHub as a Signing Key
+
+home-desktop only:
+
+- [ ] `nvidia-smi` shows the GPU
 - [ ] Steam launches, Proton available
-- [ ] Syncthing UI at `localhost:8384`
-- [ ] Notifications work (`notify-send test` — served by DMS)
-- [ ] Apollo streaming UI at `https://localhost:47990`
+- [ ] Apollo UI at `https://localhost:47990`
 
 ---
 
