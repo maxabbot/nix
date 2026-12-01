@@ -84,6 +84,8 @@ in
       nix-diff
       nixpkgs-review
       nil
+      openssl # rand, s_client, x509 inspection
+      xkcdpass # random word passphrases (xkcdpass -n 6 -d -)
 
       # ── Data wrangling (CSV/JSON/parquet reconciliation, statement parsing) ──────
       visidata # interactive TUI table explorer (CSV/JSON/xlsx/parquet)

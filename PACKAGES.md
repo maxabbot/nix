@@ -26,6 +26,7 @@ A "what did I set up" reference. For keybinds see `docs/SHORTCUTS.md`, for struc
 - **watchexec** — run a command whenever files change
 - **tldr** — simplified man-page examples (`tealdeer` client)
 - **mdr** — render markdown in the terminal
+- **xkcdpass** — random word passphrases (`xkcdpass -n 6 -d -`); **openssl** for `rand` and cert inspection
 
 Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `g` (git). See `docs/SHORTCUTS.md`.
 
