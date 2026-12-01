@@ -48,7 +48,6 @@ Gruvbox Material Dark · @host@
 | Super + / | Keybind cheat sheet |
 | Super + Shift + P | Colour picker |
 | Super + Shift + D | Wake all screens |
-| Super + Shift + T | Toggle touchpad ¹ |
 | Super + Shift + G | Toggle gaming mode |
 | **Screenshots** | |
 | Print | Screenshot focused window (to clipboard) |
