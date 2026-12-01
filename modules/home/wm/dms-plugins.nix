@@ -13,9 +13,7 @@
 #
 # All come from the registry's own Nix package set (dms-plugin-registry
 # flake input, nix/default.nix — pinned revs and hashes), so `nix flake update
-# dms-plugin-registry` bumps them together. Most AvengeMedia plugins need
-# requires_dms >= 1.6 (I18n.trFor), which is why dms-shell comes from unstable
-# (overlays/default.nix).
+# dms-plugin-registry` bumps them together.
 #
 # Considered and left out:
 #   • displaySettings — toggles outputs via `hyprctl eval hl.monitor`, and an
@@ -45,18 +43,25 @@ let
   # Bar pill icon: phonelink (phone + laptop) instead of a bare smartphone —
   # it reads as "phone linked to this machine" and pairs with the plugin's own
   # offline icon, phonelink_off.
-  kdeConnect = pkgs.runCommand "dms-plugin-dankKDEConnect" { } ''
-    cp -r ${registry.dankKDEConnect} $out
-    chmod -R u+w $out
+  # A registry plugin, copied writable, with `script` run over it ($out).
+  patchPlugin =
+    name: script:
+    pkgs.runCommand "dms-plugin-${name}" { } (
+      ''
+        cp -r ${registry.${name}} $out
+        chmod -R u+w $out
+      ''
+      + script
+    );
+
+  kdeConnect = patchPlugin "dankKDEConnect" ''
     substituteInPlace $out/DankKDEConnect.qml \
       --replace-fail 'root.reachable ? "smartphone" : "phonelink_off"' \
                      'root.reachable ? "phonelink" : "phonelink_off"'
   '';
 
   # The toggle goes between the profile and history rows; see the plugin list.
-  batteryPlus = pkgs.runCommand "dms-plugin-batteryPlus" { } ''
-    cp -r ${registry.batteryPlus} $out
-    chmod -R u+w $out
+  batteryPlus = patchPlugin "batteryPlus" ''
     cp ${../../../config/dms/ChargeLimitToggle.qml} $out/ChargeLimitToggle.qml
     substituteInPlace $out/BatteryPlusWidget.qml \
       --replace-fail '            Item {
@@ -80,9 +85,7 @@ let
   # Pause(true)). That matters because Clight counts pauses: each Pause(true)
   # is one more hold, even when already paused, and it only resumes once every
   # hold is released — so a stale tap would leave it stuck paused.
-  clight = pkgs.runCommand "dms-plugin-dankClight" { } ''
-    cp -r ${registry.dankClight} $out
-    chmod -R u+w $out
+  clight = patchPlugin "dankClight" ''
     substituteInPlace $out/DankClight.qml \
       --replace-fail 'import qs.Modules.Plugins' \
                      'import qs.Modules.Plugins
@@ -102,24 +105,23 @@ let
         }'
   '';
 
-  # The Claude Code logo (its pixel mascot) at the front of the usage pill;
-  # upstream has only the two rings. Simple Icons' SVG, pinned by version and
-  # hash, filled with its brand orange at build time. It replaces the ✳ in the
-  # no-data text too. The horizontal pill is reduced to logo + the two rings
-  # (their percentages are in the tooltip/popout) and tightened: less outer
-  # padding (spacingM → spacingS), a smaller gap between items (spacingS →
-  # spacingXS).
+  # The Claude Code logo (its pixel mascot): Simple Icons' SVG, pinned by
+  # version and hash, filled with its brand orange at build time.
   claudeCodeLogo = pkgs.fetchurl {
     url = "https://cdn.jsdelivr.net/npm/simple-icons@16.32.0/icons/claudecode.svg";
     hash = "sha256-92kb7a5tceOeQUNvOeRTQwwe4h9jBaWWmExwpXhqu9o=";
   };
+
+  # claudeUsage: the logo above goes at the front of the usage pill (upstream
+  # has only the two rings) and replaces the ✳ in the no-data text. The
+  # horizontal pill is reduced to logo + the two rings (their percentages are
+  # in the tooltip/popout) and tightened: less outer padding (spacingM →
+  # spacingS), a smaller gap between items (spacingS → spacingXS).
   #
   # The popout also gets an account switcher (config/dms/ClaudeAccounts.qml):
   # the logins saved with pkgs/claude-account, a tap swaps Claude Code to one
   # and refetches the usage, which follows the same credentials file.
-  claudeUsage = pkgs.runCommand "dms-plugin-claudeUsage" { } ''
-    cp -r ${registry.claudeUsage} $out
-    chmod -R u+w $out
+  claudeUsage = patchPlugin "claudeUsage" ''
     sed 's|<svg |<svg fill="#D97757" |' ${claudeCodeLogo} > $out/claude-code.svg
     substitute ${../../../config/dms/ClaudeAccounts.qml} $out/ClaudeAccounts.qml \
       --replace-fail '@claudeAccount@' '${lib.getExe pkgs.claude-account}'
@@ -177,10 +179,8 @@ let
 
   # Its Lua branch passes the window as a bare "address:0x…" string, which
   # Hyprland accepts and ignores; targets have to go through hl.get_window().
-  # Same fix as the luaDispatch rewrites in dms.nix.
-  hyprWindows = pkgs.runCommand "dms-plugin-dankHyprlandWindows" { } ''
-    cp -r ${registry.dankHyprlandWindows} $out
-    chmod -R u+w $out
+  # Same fix as the "Lua dispatch: window targets" patches in dms-package.nix.
+  hyprWindows = patchPlugin "dankHyprlandWindows" ''
     substituteInPlace $out/DankHyprlandWindows.qml \
       --replace-fail 'hl.dsp.focus({ window = "''${selector}" })' \
                      'hl.dsp.focus({ window = hl.get_window("''${selector}") })' \
@@ -244,9 +244,7 @@ let
   # for: the tile shows generations and store size, highlights when the store
   # passes the GC threshold or nixpkgs is ahead, and opens upstream's own
   # popout (minus its close button) as the detail page.
-  nixMonitor = pkgs.runCommand "dms-plugin-nixMonitor" { } ''
-    cp -r ${registry.nixMonitor} $out
-    chmod -R u+w $out
+  nixMonitor = patchPlugin "nixMonitor" ''
     cp ${nixMonitorConfig} $out/config.json
     substituteInPlace $out/NixMonitor.qml \
       --replace-fail 'DankIcon {
@@ -293,16 +291,13 @@ let
     cp plugin.json $out/plugin.json
   '';
 
+  # Super+Print opens quickCapture's bar menu as a floating, centred window,
+  # with no bar pill: config/dms/QuickCapturePicker.qml hosts the menu, the
+  # daemon gets an instance, and `dms ipc call quickCapture showPicker`
+  # toggles it (the Super+Print bind in config/hypr/hyprland.lua).
   # Left-clicking a menu row copies the capture straight to the clipboard
   # (upstream opens the editor); right-click opens the editor instead.
-
-  # Super+Print opens quickCapture's bar menu as a floating, centred window, with no
-  # bar pill: config/dms/QuickCapturePicker.qml hosts the menu, the daemon gets
-  # an instance, and `dms ipc call quickCapture showPicker` toggles it (the
-  # Super+Print bind in config/hypr/hyprland.lua).
-  quickCapture = pkgs.runCommand "dms-plugin-quickCapture" { } ''
-    cp -r ${registry.quickCapture} $out
-    chmod -R u+w $out
+  quickCapture = patchPlugin "quickCapture" ''
     cp ${../../../config/dms/QuickCapturePicker.qml} $out/QuickCapturePicker.qml
     substituteInPlace $out/components/bar/CaptureMenuItem.qml \
       --replace-fail 'mouse.button === Qt.RightButton ? root.rightClickAction : "edit"' \
@@ -330,9 +325,7 @@ let
   # popout as its detail page. The popout only holds Tailscale's detail
   # subscription while its bar popout is visible (parentPopout), which a
   # Quick Settings page never sets, so the page takes and drops it itself.
-  dankscale = pkgs.runCommand "dms-plugin-dankscale" { } ''
-        cp -r ${registry.dankscale} $out
-        chmod -R u+w $out
+  dankscale = patchPlugin "dankscale" ''
         substituteInPlace $out/Tailscale.qml \
           --replace-fail '    onCcWidgetToggled: TailscaleService.toggleConnection()
     ' '    onCcWidgetToggled: TailscaleService.toggleConnection()
@@ -382,9 +375,7 @@ let
       ps.pyudev
     ])).override
       { ignoreCollisions = true; };
-  deviceBatteries = pkgs.runCommand "dms-plugin-deviceBatteries" { } ''
-    cp -r ${registry.deviceBatteries} $out
-    chmod -R u+w $out
+  deviceBatteries = patchPlugin "deviceBatteries" ''
     substituteInPlace $out/DeviceBatteriesDaemon.qml \
       --replace-fail 'command: ["python3", root.helper' \
                      'command: ["${lib.getExe deviceBatteriesPython}", root.helper'
@@ -546,7 +537,7 @@ in
     builtins.unsafeDiscardStringContext (lib.concatMapStringsSep "\n" (p: "${p.src}") plugins)
   );
 
-  # [ id ] when this host has the plugin, else [ ] — for the bar lists in
-  # dms.nix.
-  barWidget = id: lib.optional (has id) id;
+  # [ id ] when this host has the plugin, else [ ] — for the bar and Control
+  # Center lists in dms.nix.
+  ifInstalled = id: lib.optional (has id) id;
 }

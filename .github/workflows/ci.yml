@@ -47,8 +47,9 @@ jobs:
           build=true
           if git cat-file -e "$BASE^{commit}" 2>/dev/null \
             && git diff --quiet "$BASE" HEAD -- \
-              flake.nix flake.lock overlays/ \
-              modules/home/wm/dms.nix modules/home/wm/dms-plugins.nix config/dms/ \
+              flake.nix flake.lock overlays/ pkgs/ \
+              modules/home/wm/dms.nix modules/home/wm/dms-package.nix \
+              modules/home/wm/dms-plugins.nix config/dms/ \
               hosts/common/optional/productivity.nix .github/workflows/ci.yml; then
             build=false
           fi

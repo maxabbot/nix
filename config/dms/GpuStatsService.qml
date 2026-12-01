@@ -1,5 +1,5 @@
 // GPU usage and temperature for the bar's system monitor pill
-// (BarSystemMonitor.qml) — not part of upstream DMS. modules/home/wm/dms.nix
+// (BarSystemMonitor.qml) — not part of upstream DMS. modules/home/wm/dms-package.nix
 // installs it into DMS's Services/, where `pragma Singleton` makes it one
 // instance shared by every bar: with the poll inside the pill, each output's
 // bar ran its own nvtop every 2 s.

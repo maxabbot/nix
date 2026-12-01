@@ -73,7 +73,7 @@ custom.base.{enable, username, timezone, powerManagement, firewall, hashedPasswo
 - Setting `compositor = "none"` skips Hyprland and the DMS shell entirely via `mkIf`.
 - The browser is Firefox (`modules/home/firefox.nix`; Zen was removed 2026-11-29): owns links, `Super+B` and `$BROWSER`, HM `programs.firefox` with extensions from the `firefox-addons` input. Its chrome colours live in userChrome from the palette (Stylix's target only supplies fonts and reader mode), and the chrome is opaque — the hover-expanded vertical-tab sidebar leaves stale frames over a translucent window.
 - Wallpapers are awww's (`modules/home/wm/hyprland.nix`): `wallpaper`/`wallpaperPortrait`/`wallpaperNight` hmArgs. `hypr-wallpaper` sets day or night (sunset–sunrise from `dms ipc call night getSchedule`) at login, on `nixup` when the images change, and on a 5-min timer that only acts at a day/night change, so DMS picker picks survive. `wallpaperEngine = true` (home-desktop) adds `modules/home/wm/wallpaper-engine.nix`: linux-wallpaperengine as a user service over awww, outputs → Workshop IDs set at runtime with `wallpaper-engine set <output> <id>` (needs Wallpaper Engine installed in Steam).
-- The desktop shell is DMS (DankMaterialShell, 2.1 — nixpkgs' `dux-shell`): `modules/home/wm/dms.nix` (package patches, declared settings/bars, `shell-dms.service`) and `modules/home/wm/dms-plugins.nix`; design notes in `docs/SHELLS.md`.
+- The desktop shell is DMS (DankMaterialShell, 2.1 — nixpkgs' `dux-shell`): `modules/home/wm/dms-package.nix` (the patched package), `modules/home/wm/dms.nix` (declared settings/bars, `shell-dms.service`) and `modules/home/wm/dms-plugins.nix`; design notes in `docs/SHELLS.md`.
 
 ### Rebuild
 
@@ -106,7 +106,7 @@ All `*.sh` linted with shellcheck; quote properly. Use `bash` and prefer `set -e
 | New HM feature | New file in `home/max/`, add to imports in `home/max/default.nix` |
 | Plain-text dotfile | `config/<app>/...` + wire via `xdg.configFile` |
 | Hypr script | `config/hypr-scripts/` — deployed as a store symlink to `~/.config/hypr/scripts/`, so edits need `git add` + `nixup` to take effect |
-| DMS widget / plugin QML | `config/dms/` — installed into the DMS package or a plugin by `modules/home/wm/dms.nix` / `dms-plugins.nix`; needs `nixup` + `systemctl --user restart shell-dms` |
+| DMS widget / plugin QML | `config/dms/` — installed into the DMS package or a plugin by `modules/home/wm/dms-package.nix` / `dms-plugins.nix`; needs `nixup` + `systemctl --user restart shell-dms` |
 | Package not in nixpkgs | Add derivation under `pkgs/<name>/`, expose via `callPackage` in `overlays/default.nix` |
 
 ## Security
