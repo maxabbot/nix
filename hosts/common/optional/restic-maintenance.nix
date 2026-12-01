@@ -34,8 +34,10 @@
 # Credentials are AWS_* in an environment file: B2 is reached through its S3
 # endpoint, and B2_ACCOUNT_ID/B2_ACCOUNT_KEY (the native `b2:` backend) fail
 # against an `s3:` URL with an error that names neither. Do not make the key
-# no-delete "append-only" and do not put Object Lock on the objects: restic
-# writes and deletes a lock file every run, so either breaks it outright.
+# no-delete "append-only": restic writes and deletes a lock file every run, so
+# that breaks it outright. Object Lock with a default retention is fine — its
+# deletes name no version and become hide markers (tested 2026-12-02 with
+# docs/b2-object-lock-test.sh; see restic.nix's setup notes).
 {
   config,
   lib,

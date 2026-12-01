@@ -13,9 +13,14 @@
 #
 # 1. Bucket `maxabbot-workstation-backup`, same settings as the homelab's
 #    (nixos-homelab docs/phases.md, Phase 7): private, encryption off (restic
-#    encrypts), Object Lock off, lifecycle rule with empty prefix and *days
-#    till delete* 30. Versioning plus that rule is what makes a bad prune or a
-#    compromised host recoverable: in B2 a delete is a hide that lives 30 days.
+#    encrypts), lifecycle rule with empty prefix and *days till delete* 30,
+#    and Object Lock on with default retention Compliance, 30 days (set at
+#    bucket creation or later; can never be turned off). In B2 a restic delete
+#    is a hide that lives 30 days, but a key that can delete can also erase a
+#    version outright by its version ID; the lock is what refuses that, for
+#    any key and even the account owner, so a stolen key can't wipe the last
+#    30 days. restic needs nothing changed: its deletes name no version, so
+#    they become hide markers (tested 2026-12-02, docs/b2-object-lock-test.sh).
 # 2. One application key per host: read and write, this bucket only, file name
 #    prefix `<hostname>/`. Not a no-delete key — restic deletes its lock file
 #    at the end of every run, so a key that cannot delete cannot back up. If

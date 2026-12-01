@@ -77,6 +77,7 @@ home-desktop only:
   - [ ] framework dock/undock: both externals light up (`dock-kick.sh` / `tv-fit.sh` now use `lib.sh`), and a newly connected screen gets a wallpaper (`wallpaper-fill.sh`)
   - [ ] home-desktop: next `restic-check` / `restic-prune` run still pings healthchecks.io (scripts now from `restic-common.nix`)
 - [ ] **C14: drop the DMS legacy-dir migration** — on home-desktop, check `~/.config/DankMaterialShell` and `~/.local/state/DankMaterialShell` are symlinks to `dms`; if so, delete `dmsLegacyDirsMove` (and `dmsLegacyDirsLink` unless something still uses the old path) from `modules/home/wm/dms.nix`
+- [ ] **B2 Object Lock (AUDIT.md S11)** — tested OK 2026-12-02. In the B2 web UI, set Object Lock with default retention *Compliance, 30 days* on `maxabbot-workstation-backup` and on the homelab bucket (then fix nixos-homelab's "Object Lock breaks restic" notes). Only new uploads get locked; it can't be turned off. Delete the scratch bucket and its key from 2026-12-03, once its 1-day lock has run out
 - [ ] **Slack, WinBoat back to stable** once a nixpkgs release ships them on a supported Electron (moved to unstable 2026-11-27: 26.05's builds bundled EOL Electron). Discord (nixcord, `home/max/discord.nix`) and Obsidian (upstream AppImage) no longer come from nixpkgs
 
 ## Future improvements

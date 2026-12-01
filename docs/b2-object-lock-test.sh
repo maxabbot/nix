@@ -8,8 +8,8 @@
 #   2. An application key for that bucket only: read and write, WITHOUT
 #      bypassGovernance. That is what a backup key would look like.
 #
-# Run (restic and the AWS CLI come from the nix shell):
-#   nix shell nixpkgs#restic nixpkgs#awscli2 -c \
+# Run (restic, the AWS CLI and jq come from the nix shell):
+#   nix shell nixpkgs#restic nixpkgs#awscli2 nixpkgs#jq -c \
 #     env AWS_ACCESS_KEY_ID=<keyID> AWS_SECRET_ACCESS_KEY=<applicationKey> \
 #         BUCKET=<scratch-bucket> bash docs/b2-object-lock-test.sh
 #

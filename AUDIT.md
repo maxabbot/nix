@@ -197,7 +197,7 @@ framework at the next reinstall (disko can't add LUKS in place), or move the
 admin key onto a hardware token now (age-plugin-yubikey), which also keeps it
 away from user-level processes.
 
-### 🟡 S11 — B2 versioning doesn't stop a key holder
+### 🟡 S11 — B2 versioning doesn't stop a key holder (fix tested; rollout pending)
 **Confirmed from Backblaze's docs (2026-11-27).** Both restic files rely on "a
 delete is a hide that lives 30 days". That holds for restic's own deletes,
 which name no version. But B2's S3 `DeleteObject` *with* a `versionId`
@@ -219,7 +219,25 @@ the "Object Lock breaks restic outright" comments in `restic.nix` and
 `restic-maintenance.nix` stale — but nothing official confirms it, and older
 restic-forum reports (0.12) say otherwise.
 
-**Next: run `docs/b2-object-lock-test.sh`** against a scratch bucket (Object
+**Tested 2026-12-02 — the fix works.** The script passed 9/9 on a scratch
+bucket (Object Lock, default retention **Compliance** 1 day, Read and Write
+key scoped to the bucket): restic init, two backups, `forget --prune` and
+`check` all succeeded; prune left 2 hide markers with 4 versions still stored;
+a versionId delete was refused (AccessDenied), with and without
+`--bypass-governance-retention`, and the version survived. Compliance rather
+than Governance means D says nothing about whether a web-UI key carries
+`bypassGovernance` — so use Compliance on the real buckets too: it's the mode
+tested, and nobody, the account owner included, can erase a locked version.
+Its cost is that nothing can be deleted early, which the 30-day lifecycle
+rule already implies for anything restic deletes.
+
+**Remaining (B2 web UI):** set Object Lock + default retention Compliance
+30 days on `maxabbot-workstation-backup` and the homelab bucket (and update
+nixos-homelab's restic comments/docs to match). The comments in `restic.nix`
+and `restic-maintenance.nix` are already updated. Then delete the scratch
+bucket and its key once its 1-day lock has run out.
+
+Original plan, kept for the record: **run `docs/b2-object-lock-test.sh`** against a scratch bucket (Object
 Lock, Governance, 1 day) with a read/write key lacking `bypassGovernance`. It
 checks restic init/backup/forget --prune/check, that prune left hide markers,
 and that versionId deletes — with and without the governance bypass — are
