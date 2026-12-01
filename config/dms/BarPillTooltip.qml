@@ -1,9 +1,9 @@
 // Hover tooltip for DankBar pills — not part of upstream DMS.
 //
 // modules/home/wm/dms.nix installs this into the package's Widgets/
-// directory, adds a `tooltipText` property to Modules/Plugins/BasePill.qml and
-// instantiates one of these per pill; individual bar widgets are then patched
-// to bind tooltipText. An empty tooltipText means no tooltip.
+// directory, adds a `tooltipText` property to Modules/SurfaceWidgets/BarPill.qml
+// and instantiates one of these per pill; a widget binds tooltipText to get a
+// tooltip (BarSystemMonitor.qml does). An empty tooltipText means no tooltip.
 //
 // Upstream's own DankTooltip is single-line and only wired up for vertical
 // bars, so this is its own layer-shell window: multi-line, placed just past

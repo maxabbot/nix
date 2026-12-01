@@ -39,22 +39,10 @@ in
       description = "Enable the kernel firewall.";
     };
 
-    hashedPassword = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = "Hashed password for the primary user (generate with mkpasswd -m yescrypt). Prefer hashedPasswordFile — a literal hash ends up in git and the world-readable store.";
-    };
-
     hashedPasswordFile = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
       description = "Path to a file holding the primary user's password hash (set by hosts/common/optional/sops.nix).";
-    };
-
-    initialPassword = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = "Plaintext initial password — change after first login. Use hashedPassword for anything permanent.";
     };
 
     sshKeys = lib.mkOption {
@@ -171,7 +159,7 @@ in
       ]
       ++ lib.optionals config.programs.steam.enable [ "gamemode" ];
       shell = pkgs.zsh;
-      inherit (cfg) hashedPassword hashedPasswordFile initialPassword;
+      inherit (cfg) hashedPasswordFile;
       openssh.authorizedKeys.keys = cfg.sshKeys;
     };
 

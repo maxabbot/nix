@@ -1,4 +1,4 @@
-# Repository Audit — 2026-11-05 (security pass 2026-11-27)
+# Repository Audit — 2026-11-05 (security pass 2026-11-27, clarity pass 2026-12-01)
 
 **2026-11-27:** a security-only pass over both hosts, read from the running
 framework system and `nix eval` of both configurations (the live firewall and
@@ -12,6 +12,95 @@ carried forward below where they still apply. During this audit work-laptop
 home-desktop and framework.
 
 Severity key: 🔴 fix soon · 🟡 worth fixing · 🔵 suggestion / cleanup
+
+## Clarity pass — 2026-12-01
+
+Code clarity and maintainability across the whole repo, not security (that
+was 2026-11-27). Four parallel reviews (DMS; Hyprland and scripts; hosts,
+flake and pkgs; Home Manager and docs), each finding checked by grep, `nix
+eval` or against the deployed dux-shell 2.1.2. statix, deadnix, shellcheck
+and nixfmt were already clean. Items are C-numbered; strike-through = done.
+
+### Bugs
+
+- ~~C1~~ `nixshell` alias expanded to `nix shell nixpkgs# pkg` (space after
+  `#`), so it always failed. Now a function that prefixes every argument.
+- ~~C2~~ `dc = "podman-compose"` named a command nothing installed.
+  `podman.nix` installs podman-compose (also gives `podman compose` a provider).
+- ~~C3~~ hyprland.lua said the game→primary rules are "skipped on hosts with no
+  fixed primary (kanshi-owned)", but framework sets `primaryName = "eDP-1"`
+  (added after that comment), so docked games open on the laptop panel and
+  eDP-1 is the RANDR primary. Behaviour kept (user's call); comment
+  corrected.
+- ~~C4~~ Leaving gaming mode redressed bare outputs with the *day* image
+  regardless of phase. `gaming-toggle.sh` and `wallpaper-fill.sh`'s
+  nothing-to-copy fallback now run `hypr-wallpaper --force` (now on PATH).
+- ~~C5~~ `wallpaperSeeds` said "every wallpaper in the repo" but hardcoded 3
+  of 5, so home-desktop's picker never offered mountains-2 / waterfall-2. Built
+  from `readDir config/wallpapers` now.
+- ~~C6~~ The first-run `dmsDefaultBar` seed lacked 2.1's `hideOnFullscreen`
+  (would land undefined on a fresh machine), and `controlCenterDefault` had
+  the brightness/volume sliders without `small`. Both re-synced to 2.1.2.
+- ~~C7~~ `tmux-sessionizer` decided "no server" from `pgrep -x tmux`, which
+  matches clients, not a detached server → "duplicate session". The
+  `has-session` path already covers every case; targets use `=` exact match.
+- ~~C8~~ kitty ran at its stock 11pt: Stylix's `sizes.terminal = 13` only
+  reached it through the kitty target, which is off. 13pt tried and
+  rejected; 11pt kept, PACKAGES.md to say so.
+
+### Dead code
+
+- ~~C9~~ Seven DMS tooltip patches (RamMonitor, CpuTemperature,
+  GpuTemperature, DiskUsage, Clock, Weather, IdleInhibitor) plus Clock.qml's
+  import patch, for widgets on no bar (bars are declared; the dock is off and
+  holds launcher/apps/trash only). Only BarSystemMonitor uses tooltips.
+- ~~C10~~ `gaming.nix`: `services.udev.packages = [ pkgs.steam ]` — the
+  package has no `lib/udev`; rules come from `hardware.steam-hardware`.
+- ~~C11~~ `dpms.sh toggle` (its caller, the old Settings "Wake" chip, went in
+  f77e07c); `refocus_if_dark`'s comment rewritten for hold-off.
+- ~~C12~~ `outputs.nix`'s unused `allOutputs`.
+- ~~C13~~ `custom.base.hashedPassword` / `initialPassword` (pre-sops, unset).
+- C14 `dms.nix` legacy `DankMaterialShell` dir migration: done on framework
+  (both paths are already symlinks). Check home-desktop, then drop it.
+- ~~C15~~ Empty untracked `config/sddm/`.
+
+### Structure (open)
+
+- C16 Hosts share 26 imports → `hosts/common/workstation.nix`; also hoist
+  `corefonts`, `i2c`, `canTouchEfiVariables`, `custom.base.enable`.
+- C17 `dms.nix` (≈1580 lines): move the `patchQml` package build to
+  `dms-package.nix` with one named binding per patch group; have `patchQml`
+  prepend `share/quickshell/dms/`; turn the `\n`-escaped one-line QML bodies
+  (NightModeService, NightModeTile, tray) into `''` blocks or fragment files.
+  Plugin tile ids are listed twice (`controlCenterAdd`/`Order`);
+  `dmsPlugins.barWidget` is also used for tiles; repeated plugin boilerplate
+  in `dms-plugins.nix`.
+- C18 Hypr scripts: shared `lib.sh` for the kanshi-applied wait
+  (dock-kick/tv-fit), stamp debounce, `GAMING_STATE_FILE` (×3) and awww
+  transition flags (×10). "Rotated output" is defined three ways
+  (`secRotated`, `outputs.nix`, `wallpaper-redress.sh`).
+- C19 `kanshi.nix`: internal-panel on/off blocks written 7 times; header says
+  three profiles, lists eight.
+- C20 restic.nix / restic-maintenance.nix duplicate the B2 endpoint, wait
+  loop, healthcheck ping and hardening.
+- C21 The `nvidia` hmArg mirrors whether `nvidia.nix` is imported; derive it
+  from `osConfig`. `primaryName` could default from `primary`.
+- C22 Home Manager: no stated rule for `home/max` vs `modules/home`; bat
+  configured in two files; eza aliases double HM's flags; Zed extension list
+  twice; CLI tools installed both system-wide (base.nix) and by HM.
+
+### Comments and docs (open)
+
+- C23 Stale code comments: flake.nix:117 (Discord/Obsidian from unstable),
+  firefox.nix header, hyprland.nix hyprlock note, base.nix work-laptop,
+  keyboards.nix Vial rule vs its comment, DMS file names renamed in 2.0
+  (DankBarWindow, BasePill, DankBar.qml:168), 1.4/1.6 history.
+- C24 SHELLS.md: per-widget settings "overwritten" (they're kept), plugin
+  table missing 5, "three things" lists four.
+- C25 PACKAGES.md (Gammastep → DMS Night Mode, expo both hosts, games),
+  TODO.md (Discord, Stylix plymouth, ticked "still needs fixing"),
+  SHORTCUTS.md (tmux 1-9, five missing binds), config-comparison.md,
+  README.md module list, framework-post-install.md / -migration.md.
 
 ## Tooling results
 

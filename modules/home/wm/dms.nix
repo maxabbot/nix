@@ -342,12 +342,10 @@ let
         }
       ]
       # Not a dispatch fix: Noctalia-style hover tooltips on the bar. DMS only
-      # has bar tooltips for vertical bars, and only on disk/focused-app. BasePill
-      # (every bar widget's base) gains a tooltipText property and an instance
-      # of config/dms/BarPillTooltip.qml, installed below; each widget then gets
-      # a tooltipText binding inserted after its `id: root`. Empty = no tooltip.
-      # Since 2.0 BasePill is a shim over SurfaceWidgets/BarPill, so the
-      # property and the instance go there.
+      # has bar tooltips for vertical bars, and only on disk/focused-app.
+      # BarPill (every bar widget's base) gains a tooltipText property and an
+      # instance of config/dms/BarPillTooltip.qml, installed below. Empty = no
+      # tooltip; config/dms/BarSystemMonitor.qml is the one widget that sets it.
       ++ [
         {
           file = "share/quickshell/dms/Modules/SurfaceWidgets/BarPill.qml";
@@ -792,87 +790,6 @@ let
           }
         ]
       )
-      ++
-        lib.mapAttrsToList
-          (
-            widget: body:
-            let
-              # 2.0's system-monitor widgets derive from MonitorPill (itself a
-              # BasePill), the rest from BasePill directly.
-              base =
-                if
-                  lib.elem widget [
-                    "RamMonitor"
-                    "CpuTemperature"
-                    "GpuTemperature"
-                    "DiskUsage"
-                  ]
-                then
-                  "MonitorPill"
-                else
-                  "BasePill";
-            in
-            {
-              file = "share/quickshell/dms/Modules/DBar/Widgets/${widget}.qml";
-              from = "${base} {\n    id: root\n";
-              to =
-                "${base} {\n    id: root\n\n"
-                + lib.concatMapStringsSep "\n" (l: lib.optionalString (l != "") "    ${l}") (
-                  lib.splitString "\n" body
-                );
-            }
-          )
-          {
-            RamMonitor = ''
-              tooltipText: "Memory " + (DgopService.usedMemoryMB / 1024).toFixed(1) + " / " + (DgopService.totalMemoryMB / 1024).toFixed(1) + " GiB (" + Math.round(DgopService.memoryUsage) + "%)" + (DgopService.totalSwapKB > 0 ? "\nSwap " + (DgopService.usedSwapKB / 1048576).toFixed(1) + " / " + (DgopService.totalSwapKB / 1048576).toFixed(1) + " GiB" : "")
-            '';
-            CpuTemperature = ''
-              tooltipText: (DgopService.cpuTemperature > 0 ? "CPU temperature " + Math.round(DgopService.cpuTemperature) + "°C" : "CPU temperature unavailable") + (DgopService.cpuModel ? "\n" + DgopService.cpuModel : "")
-            '';
-            GpuTemperature = ''
-              tooltipText: displayTemp > 0 ? "GPU temperature " + Math.round(displayTemp) + "°C" : "GPU temperature\nEnable the GPU under Processes → System"
-            '';
-            Clock = ''
-              tooltipText: Qt.formatDate(tooltipClock.date, "dddd d MMMM yyyy")
-
-              SystemClock {
-                  id: tooltipClock
-                  precision: SystemClock.Minutes
-              }
-            '';
-            Weather = ''
-              tooltipText: {
-                  const w = WeatherService.weather;
-                  if (!w.available)
-                      return "";
-                  const today = w.forecast && w.forecast.length > 0 ? w.forecast[0] : null;
-                  let s = WeatherService.getWeatherCondition(w.wCode) + " · " + WeatherService.formatTemp(w.temp) + ", feels like " + WeatherService.formatTemp(w.feelsLike);
-                  if (today)
-                      s += "\nHigh " + WeatherService.formatTemp(today.tempMax) + " · low " + WeatherService.formatTemp(today.tempMin) + " · rain " + today.precipitationProbability + "%";
-                  s += "\nHumidity " + w.humidity + "% · wind " + WeatherService.formatSpeed(w.wind);
-                  if (w.city)
-                      s += "\n" + w.city;
-                  return s;
-              }
-            '';
-            IdleInhibitor = ''
-              tooltipText: SessionService.idleInhibited ? "Keeping awake\nClick to allow idle" : "Idle allowed\nClick to keep awake"
-            '';
-            # Upstream's own disk tooltip still handles vertical bars.
-            DiskUsage = ''
-              tooltipText: !isVerticalOrientation && selectedMount ? (selectedMount.mount === "/" ? "Disk" : selectedMount.mount) + " · " + selectedMount.used + " of " + selectedMount.size + " used (" + selectedMount.percent + ")\n" + selectedMount.avail + " free" : ""
-            '';
-          }
-      # 2.0's Clock.qml doesn't import Quickshell, which the tooltip's
-      # SystemClock comes from; without it the clock, and with it the whole
-      # bar, fails to load.
-      ++ [
-        {
-          file = "share/quickshell/dms/Modules/DBar/Widgets/Clock.qml";
-          from = "import QtQuick\n";
-          to = "import QtQuick\nimport Quickshell\n";
-        }
-      ]
       # Not a dispatch fix: the lock screen blurs its wallpaper unconditionally
       # (no setting), which smears lockScreenWallpaperPath's logo into a glow.
       # The clock and password field already sit on their own surfaces.

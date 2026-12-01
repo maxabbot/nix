@@ -85,7 +85,6 @@
 
   # 32-bit graphics (hardware.graphics.enable32Bit) come with programs.steam.
   boot.extraModulePackages = [ config.boot.kernelPackages.xpadneo ];
-  services.udev.packages = [ pkgs.steam ];
 
   boot.kernel.sysctl = {
     "vm.max_map_count" = 2147483642;

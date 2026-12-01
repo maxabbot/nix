@@ -30,6 +30,5 @@ in
 rec {
   portraitOutputs = map connector (lib.filter isPortrait monitorStrings);
   landscapeOutputs = map connector (lib.filter (s: !isPortrait s) monitorStrings);
-  allOutputs = map connector monitorStrings;
   hasPortrait = portraitOutputs != [ ];
 }

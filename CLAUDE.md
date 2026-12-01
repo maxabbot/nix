@@ -21,7 +21,7 @@ The `hyprland` NixOS module is enabled inside `hosts/common/optional/productivit
 ### Option hierarchy (base module only)
 
 ```
-custom.base.{enable, username, timezone, powerManagement, firewall, hashedPassword, hashedPasswordFile, initialPassword, sshKeys}
+custom.base.{enable, username, timezone, powerManagement, firewall, hashedPasswordFile, sshKeys}
 ```
 
 ### hosts/common/optional/ files

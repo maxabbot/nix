@@ -30,7 +30,6 @@
 #   off [mon...]       blank (default: all), leaving wake-on-input armed — the
 #                      idle path, where a keypress *should* bring them back
 #   hold-off [mon...]  disarm wake-on-input, then blank — the manual path
-#   toggle <mon>       hold-off if that monitor is on, on if it is off
 #   idle-off/idle-on   off/on for every monitor, but a no-op while gaming mode
 #                      is on (see gaming-toggle.sh)
 #
@@ -170,12 +169,10 @@ wake() {
 }
 
 # If the monitor holding focus has just been blanked, move focus to one that is
-# still lit. Without this, blanking the screen you are working on strands you:
-# Settings.qml anchors to Theme.focusedScreen(), so the panel — and the Wake
-# chip that undoes the blank — reopens on the dark output every time, and
-# wake-on-input is deliberately disarmed, so there is no pointer way back
-# either. Only the manual paths call this; idle-off blanks everything, where
-# there is nothing lit to move to and input-wake is left armed anyway.
+# still lit, so new windows and shell popups open somewhere visible: with
+# wake-on-input disarmed there is no pointer way back to a dark output. Only
+# hold-off calls this; idle-off blanks everything, where there is nothing lit
+# to move to and input-wake is left armed anyway.
 refocus_if_dark() {
     local focused lit
     focused=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
@@ -214,23 +211,6 @@ hold-off)
     dpms_set off "${targets[@]}"
     refocus_if_dark
     ;;
-toggle)
-    if [ ${#args[@]} -ne 1 ]; then
-        echo "usage: ${0##*/} toggle <monitor>" >&2
-        exit 2
-    fi
-    cur=$(dpms_status "${args[0]}")
-    if [ -z "$cur" ] || [ "$cur" = "false" ]; then
-        # Empty means Hyprland is no longer driving that output at all — a
-        # blanked DP display that dropped its link. Either way the intent is
-        # "bring it back", and wake() knows how to recover a vanished one.
-        wake "${args[0]}"
-    else
-        set_input_wake false
-        dpms_set off "${args[0]}"
-        refocus_if_dark
-    fi
-    ;;
 idle-off)
     # In gaming mode the gaming panel is the only output left (the others are
     # disabled outright, not blanked), and a controller-only game feeds the idle
@@ -243,7 +223,7 @@ idle-on)
     wake "${targets[@]}"
     ;;
 *)
-    echo "usage: ${0##*/} {on|off|hold-off|toggle|idle-off|idle-on} [monitor...]" >&2
+    echo "usage: ${0##*/} {on|off|hold-off|idle-off|idle-on} [monitor...]" >&2
     exit 2
     ;;
 esac
