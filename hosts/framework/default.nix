@@ -23,6 +23,7 @@
     ../common/optional/clight.nix
     ../common/optional/moonlight.nix
     ../common/optional/geoclue-iwd.nix
+    ../common/optional/touchpad-toggle.nix
   ];
 
   # ── Base ─────────────────────────────────────────────────────────────────────

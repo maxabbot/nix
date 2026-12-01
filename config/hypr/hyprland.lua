@@ -546,6 +546,11 @@ hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/
 -- screens are most likely to be dark.
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/dpms.sh on"),                            { locked = true, description = "Wake all screens" })
 
+-- Touchpad off/on through the kernel's inhibit switch (touchpad-toggle.sh,
+-- hosts/common/optional/touchpad-toggle.nix) — never hl.device's `enabled`,
+-- which can't be undone without logging out.
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/touchpad-toggle.sh"),                    { description = "Toggle touchpad" })
+
 -- Lid while docked: logind ignores it (HandleLidSwitchDocked), so switch the
 -- internal panel off and back on via kanshi's -lid profiles — the office
 -- desk's docked pair, else the TV's pair, else the generic one-external pair
