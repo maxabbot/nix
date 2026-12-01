@@ -21,7 +21,7 @@ cp /mnt/etc/nixos/hardware-configuration.nix hosts/<name>/hardware-configuration
 
 - Finish the sops move (config landed 2026-09-28, `hosts/common/optional/sops.nix`):
   - ~~Install each host's age key~~ — done: both hosts have `/var/lib/sops-nix/key.txt` (framework's confirmed against `.sops.yaml` 2026-11-26) and the staged `.bootstrap/` copies are deleted
-  - Rotate the password (the old hash is in git history): `passwd` on each machine, then store the new hash so fresh installs get it — `sops set secrets/common.yaml '["max-password-hash"]' "\"$(mkpasswd -m yescrypt)\""` (`secrets/common.yaml` already holds a real yescrypt hash, checked 2026-10-29; make sure it's the rotated one)
+  - Rotate the password (the old hash is in git history). **Framework done 2026-12-01** (login password, keyring re-passworded in Seahorse; LUKS passphrase and TPM PIN rotated too, though neither was exposed). **Still to do on home-desktop:** `passwd` (same password), change the Login keyring's password in Seahorse (`, seahorse` — `passwd` doesn't update it), then store the new hash for fresh installs: `sops set secrets/common.yaml '["max-password-hash"]' "\"$(mkpasswd -m yescrypt)\""`
   - ~~Back up the admin key~~ — done 2026-11-26: the admin key and both workstations' restic repo passwords are in the password manager
 - Maybe: SSH into home-desktop (e.g. from framework). Undecided how — `sshKeys` in `custom.base` + `services.openssh`, or Tailscale SSH (no sshd, tailnet ACLs). Either way, populate `sshKeys` before enabling `services.openssh`
 
