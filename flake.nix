@@ -115,9 +115,9 @@
         config = {
           allowUnfree = true;
           # EOL Electrons nixpkgs flags as insecure. Keep this list empty: an
-          # EOL Electron is an unpatched Chromium. Slack, Discord, WinBoat and
-          # Obsidian come from unstable for this reason (comms.nix,
-          # winboat.nix, productivity.nix).
+          # EOL Electron is an unpatched Chromium. Slack and WinBoat come from
+          # unstable for this reason (comms.nix, winboat.nix); Discord (nixcord)
+          # and Obsidian (pkgs/obsidian-appimage) bundle their own Electron.
           permittedInsecurePackages = [ ];
         };
         overlays = [
@@ -140,7 +140,6 @@
           name = "Max Abbot";
           email = "abbot.max.nz@gmail.com";
         };
-        nvidia = false;
         kanshi = {
           enable = false;
         };
@@ -267,7 +266,6 @@
           ];
           hmArgs = {
             compositor = "hyprland";
-            nvidia = true;
             wallpaper = ./config/wallpapers/waterfall-3.jpg;
             wallpaperPortrait = ./config/wallpapers/cave.jpg;
             wallpaperEngine = true;

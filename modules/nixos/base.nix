@@ -210,7 +210,9 @@ in
       libsForQt5.qt5ct
       kdePackages.qt6ct
 
-      # CLI essentials
+      # CLI essentials. Several (bat, eza, fzf, ripgrep, tmux, fastfetch, btop)
+      # also come from Home Manager, configured; these copies are for root and
+      # any session without HM.
       git
       git-lfs
       bat
@@ -292,8 +294,8 @@ in
       download-buffer-size = 268435456; # 256 MiB
       # max-jobs stays at NixOS's "auto" (one job per core): both hosts have
       # the RAM for it (32 and 62 GiB). A small-RAM host should cap it, and
-      # bring `cores` down to match — parallel heavy C++ builds are how the
-      # 16 GB work-laptop hit the OOM killer.
+      # bring `cores` down to match — parallel heavy C++ builds are how a
+      # former 16 GB host hit the OOM killer.
     };
 
     # Compressed RAM swap. Gives memory pressure somewhere to spill during large

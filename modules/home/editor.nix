@@ -1,6 +1,6 @@
 # modules/home/editor.nix — Zed (primary) and VSCode (backup) configuration.
-# Both editors are GUI apps, gated on a compositor being configured so the
-# a compositor-less config gets neither (nano stays for console editing).
+# Both editors are GUI apps, gated on a compositor being configured, so a
+# compositor-less config gets neither (NixOS's nano stays for console editing).
 {
   pkgs,
   lib,
@@ -9,37 +9,36 @@
 }:
 let
   gui = config.custom.hm.compositor != "none";
+
+  # HM registers these with Zed's extension manager, and Zed auto-installs
+  # them (auto_install_extensions below).
+  zedExtensions = [
+    "gruvbox-material"
+    "colored-zed-icons-theme"
+    "dockerfile"
+    "github-actions"
+    "ruff"
+    "toml"
+    "html"
+    "nix"
+  ];
 in
 {
+  # nodejs is only here for Zed (its downloaded binary won't run on NixOS).
+  # Unpinned: nixpkgs' default tracks the current LTS.
+  home.packages = lib.optionals gui [ pkgs.nodejs ];
+
   # ── Zed ────────────────────────────────────────────────────────────────────────
   # System tracks stable nixpkgs; Zed moves fast, so pull it from the unstable
   # overlay (pkgs.unstable, defined in flake.nix) to stay current.
   # mutableUserSettings = true so Zed can write back state (onboarding completion,
   # extension install state) — without this the file is a read-only store symlink
   # and Zed resets to the onboarding screen every launch.
-  home.packages = [
-    pkgs.nano
-  ]
-  # nodejs is only here for Zed (its downloaded binary won't run on NixOS).
-  # Unpinned: nixpkgs' default tracks the current LTS.
-  ++ lib.optionals gui [ pkgs.nodejs ];
-
   programs.zed-editor = lib.mkIf gui {
     enable = true;
     package = pkgs.unstable.zed-editor;
     mutableUserSettings = true;
-
-    # HM registers these with Zed's extension manager directly.
-    extensions = [
-      "gruvbox-material"
-      "colored-zed-icons-theme"
-      "dockerfile"
-      "github-actions"
-      "ruff"
-      "toml"
-      "html"
-      "nix"
-    ];
+    extensions = zedExtensions;
 
     userSettings = {
       # ── Node (use system node; Zed's downloaded binary is dynamically linked
@@ -50,16 +49,7 @@ in
       };
 
       # ── Extensions (auto-installed) ───────────────────────────────────────────
-      auto_install_extensions = {
-        "gruvbox-material" = true;
-        "colored-zed-icons-theme" = true;
-        "dockerfile" = true;
-        "github-actions" = true;
-        "ruff" = true;
-        "toml" = true;
-        "html" = true;
-        "nix" = true;
-      };
+      auto_install_extensions = lib.genAttrs zedExtensions (_: true);
 
       # ── Appearance ────────────────────────────────────────────────────────────
       # Force dark — "system" reads portal/GTK which may report light on Hyprland.

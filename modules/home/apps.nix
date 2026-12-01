@@ -1,7 +1,7 @@
-# modules/home/apps.nix — Terminal emulator, file manager, media, and misc apps.
-# GUI apps (kitty, mpv, zathura) are
-# gated on a compositor being configured; CLI tools (btop, fastfetch,
-# tmux-sessionizer) apply everywhere.
+# modules/home/apps.nix — terminal, media viewers and misc app config.
+# GUI apps (kitty, mpv, zathura; Thunar's terminal helper) are gated on a
+# compositor being configured; CLI tools (btop, fastfetch, tmux-sessionizer)
+# apply everywhere. Thunar itself is installed in productivity.nix.
 {
   lib,
   config,

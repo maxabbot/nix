@@ -1,10 +1,10 @@
 # No `? default`s in this signature: HM resolves these args before signature
-# defaults could apply, so every one is set in sharedHmArgs (flake.nix).
+# defaults could apply, so every one must be set for every host — in
+# sharedHmArgs (flake.nix), or in each host's hmArgs (compositor, monitors).
 {
   compositor,
   monitors,
   inputs,
-  nvidia,
   wallpaper,
   wallpaperPortrait,
   wallpaperNight,
@@ -34,7 +34,6 @@
     inherit
       compositor
       monitors
-      nvidia
       kanshi
       wallpaper
       wallpaperPortrait

@@ -1,5 +1,5 @@
 # modules/home/firefox.nix — Firefox, the browser (links, Super+B, $BROWSER —
-# set in theme.nix and wm/hyprland.nix). It replaced Zen on 2026-11-26.
+# set in wm/hyprland.nix). It replaced Zen, removed 2026-11-29.
 #
 # Native vertical tabs that expand on hover below Firefox's stock, always-shown
 # nav bar, and Gruvbox Material chrome from the

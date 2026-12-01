@@ -359,7 +359,10 @@ in
 
     nvidia = lib.mkOption {
       type = lib.types.bool;
-      default = false;
+      # The host's driver choice (hosts/common/optional/nvidia.nix), so it
+      # can't drift from the system config.
+      default = lib.elem "nvidia" (osConfig.services.xserver.videoDrivers or [ ]);
+      defaultText = lib.literalExpression ''lib.elem "nvidia" osConfig.services.xserver.videoDrivers'';
       description = "Whether to set NVIDIA-specific Hyprland environment variables.";
     };
 

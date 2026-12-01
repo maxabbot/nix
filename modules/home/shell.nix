@@ -33,26 +33,23 @@ in
         # can't see when they exec $EDITOR directly.
         EDITOR = "zeditor --wait";
         VISUAL = "zeditor --wait";
-        LANG = "en_NZ.UTF-8";
         MANPAGER = "less -R --use-color -Dd+r -Du+b";
-        BAT_PAGER = "less -RF";
-        CARGO_HOME = "$HOME/.cargo";
-        RUSTUP_HOME = "$HOME/.rustup";
-        GOPATH = "$HOME/go";
       };
 
       shellAliases = {
-        # Bat
+        # Bat (configured in home/max/cli.nix)
         cat = "bat --paging=never";
         less = "bat --paging=always";
 
-        # eza (modern ls)
-        ls = "eza --color=always --group-directories-first --icons";
-        ll = "eza -la --color=always --group-directories-first --icons --git";
-        la = "eza -a --color=always --group-directories-first --icons";
-        l = "eza -la --color=always --group-directories-first --icons --git";
-        lt = "eza -aT --color=always --group-directories-first --icons --level=2";
-        "l." = "eza -a --color=always --group-directories-first --icons | grep '\\.'";
+        # eza (modern ls). Its flags (icons, git, dirs first, colour) are in
+        # programs.eza in home/max/cli.nix, which defines `eza` as an alias
+        # carrying them; zsh expands that inside these.
+        ls = "eza";
+        ll = "eza -la";
+        l = "eza -la";
+        la = "eza -a";
+        lt = "eza -aT --level=2";
+        "l." = "eza -a | grep '\\.'";
 
         # General
         ".." = "cd ..";
@@ -68,7 +65,7 @@ in
         cp = "cp -i";
         mv = "mv -i";
 
-        # NixOS package management (replaces pacman/yay)
+        # NixOS package management
         nixup = "nh os switch /etc/nixos";
         nixsrch = "nix search nixpkgs";
         nixtmp = "nix-shell -p";
@@ -113,7 +110,8 @@ in
         py = "python";
         py3 = "python3";
         venv = "python -m venv";
-        activate = "source venv/bin/activate";
+        # .venv first (mkvenv's default), then venv.
+        activate = "source .venv/bin/activate 2>/dev/null || source venv/bin/activate";
 
         # Rust / Cargo
         c = "cargo";
@@ -138,7 +136,7 @@ in
 
         # Ambient / weather (no install — hits wttr.in)
         wttr = "curl -s 'wttr.in/?F'";
-        weather = "curl -s 'wttr.in/?F'";
+        weather = "wttr";
       };
 
       initContent = ''
@@ -299,12 +297,10 @@ in
         copypath() { print -n "''${1:-$PWD}" | wl-copy && echo "Copied: ''${1:-$PWD}"; }
         copyfile() { wl-copy < "$1" && echo "Copied: $1"; }
 
-        if command -v fzf &>/dev/null; then
-          fcd() {
-            local dir
-            dir=$(find ''${1:-.} -type d 2>/dev/null | fzf +m) && cd "$dir"
-          }
-        fi
+        fcd() {
+          local dir
+          dir=$(find "''${1:-.}" -type d 2>/dev/null | fzf +m) && cd "$dir"
+        }
 
         # ── Local overrides ───────────────────────────────────────────────────────
         [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local

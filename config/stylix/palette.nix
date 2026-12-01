@@ -8,9 +8,9 @@
 # so the mapping in stylix.nix stays auditable.
 #
 # Plain-text configs (shortcuts.css, hyprland.lua, plymouth, the DMS theme
-# JSON)
-# are rendered from this palette at build time via palette-subst.nix — write
-# @name@ / @name-hex@ / @name-rgb@ placeholders there, never literal hex.
+# JSON, framework's lock-screen SVG, Claude Code's status line) are rendered
+# from this palette at build time via palette-subst.nix — write @name@ /
+# @name-hex@ / @name-rgb@ placeholders there, never literal hex.
 # Only config/fastfetch/config.jsonc is untemplated (named ANSI colours).
 {
   # ── Backgrounds (dark → light) ─────────────────────────────────────────────
