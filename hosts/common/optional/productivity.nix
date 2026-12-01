@@ -340,9 +340,17 @@ in
   ];
 
   # Metric-compatible Calibri/Cambria replacements, so .docx files from Office
-  # keep their layout in OnlyOffice. Merges with base.nix's fonts.packages.
+  # keep their layout in OnlyOffice, and Microsoft's core fonts (Georgia, Times
+  # New Roman, Arial, …) — the CV build's Puppeteer render expects Georgia.
+  # Merges with base.nix's fonts.packages; unfree is allowed flake-wide.
   fonts.packages = with pkgs; [
     carlito
     caladea
+    corefonts
   ];
+
+  # DDC/CI: loads i2c-dev and grants i2c-bus access so the DMS brightness
+  # slider can drive external monitors through ddcutil (above). Internal
+  # laptop panels go through the backlight interface instead.
+  hardware.i2c.enable = true;
 }

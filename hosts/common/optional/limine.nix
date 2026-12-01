@@ -25,9 +25,8 @@ let
   colors = names: lib.concatMapStringsSep ";" c names;
 in
 {
-  # Hosts importing this file must not enable systemd-boot; force it off so a
-  # leftover `systemd-boot.enable = true` can't leave two loaders fighting.
-  boot.loader.systemd-boot.enable = lib.mkForce false;
+  # Limine is installed to EFI/limine and booted through its own NVRAM entry.
+  boot.loader.efi.canTouchEfiVariables = true;
 
   boot.loader.limine = {
     enable = true;

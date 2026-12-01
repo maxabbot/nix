@@ -4,7 +4,7 @@
 
 NixOS workstation configuration using **Nix Flakes** and **Home Manager**. Declarative, reproducible, fully idempotent.
 
-Two hosts: `home-desktop` (RTX 40-series, Hyprland, gaming) and `framework` (Framework 13 Pro, Core Ultra X7 358H / Arc Xe3 — home-desktop's stack minus NVIDIA/CUDA/fan2go and the Apollo streaming host, LUKS-encrypted root, `nixos-hardware` platform module). Both are workstations; servers live in a separate repo.
+Two hosts: `home-desktop` (RTX 40-series, Hyprland, gaming) and `framework` (Framework 13 Pro, Core Ultra X7 358H / Arc Xe3 — the shared workstation stack without home-desktop's NVIDIA/CUDA/fan2go, Apollo streaming host and homelab-repo maintenance, plus WinBoat, Clight and WiFi geolocation; LUKS-encrypted root, `nixos-hardware` platform module). Both are workstations; servers live in a separate repo.
 
 ## Key Conventions
 
@@ -14,7 +14,7 @@ Two patterns in use:
 
 1. **Option-flag modules** (`modules/nixos/`) — only `base.nix` remains here. Exposes `custom.base.*` options; hosts set these to configure timezone, username, power management, etc.
 
-2. **Import composition** (`hosts/common/optional/`) — pure config files, no options. Hosts simply import the ones they need. Each file is self-contained: it declares packages, services, and options directly.
+2. **Import composition** (`hosts/common/optional/`) — pure config files, no options. Each file is self-contained: it declares packages, services, and options directly. `hosts/common/workstation.nix` imports `base.nix` plus every optional file both hosts use (and sets `custom.base.enable`); each host imports it and adds only its extras (home-desktop: nvidia, cuda, gaming-streaming, fan2go, restic-maintenance; framework: winboat, clight, moonlight, geoclue-iwd).
 
 The `hyprland` NixOS module is enabled inside `hosts/common/optional/productivity.nix`. The shared HM modules (`modules/home/`) are imported unconditionally from `home/max/default.nix`; GUI pieces gate themselves on `custom.hm.compositor != "none"` (the option's default).
 
@@ -101,7 +101,7 @@ All `*.sh` linted with shellcheck; quote properly. Use `bash` and prefer `set -e
 |---|---|
 | System-wide package (all desktop hosts) | `environment.systemPackages` in the relevant `hosts/common/optional/*.nix` |
 | System-wide package (one host only) | `environment.systemPackages` in `hosts/<name>/default.nix` |
-| New optional feature | New file in `hosts/common/optional/`, import in the hosts that need it |
+| New optional feature | New file in `hosts/common/optional/`; import it from `hosts/common/workstation.nix` if every host wants it, else from the hosts that need it |
 | User package | `home.packages` in `home/max/packages.nix` |
 | New HM feature | New file in `home/max/`, add to imports in `home/max/default.nix` |
 | Plain-text dotfile | `config/<app>/...` + wire via `xdg.configFile` |

@@ -4,44 +4,13 @@
   imports = [
     ./hardware-configuration.nix
     ./disk-config.nix
-    ../../modules/nixos/base.nix
-    ../common/optional/development.nix
-    ../common/optional/podman.nix
-    ../common/optional/expo.nix
-    ../common/optional/libvirt.nix
-    ../common/optional/db-gui.nix
-    ../common/optional/duckdb.nix
-    ../common/optional/cloud-tools.nix
-    ../common/optional/productivity.nix
-    ../common/optional/creative-apps.nix
-    ../common/optional/streaming-tools.nix
-    ../common/optional/google-chrome.nix
-    ../common/optional/comms.nix
-    ../common/optional/onedrive.nix
-    ../common/optional/pwas.nix
-    ../common/optional/stylix.nix
+    ../common/workstation.nix
     ../common/optional/nvidia.nix
     ../common/optional/cuda.nix
-    ../common/optional/gaming.nix
-    ../common/optional/wine.nix
     ../common/optional/gaming-streaming.nix
     ../common/optional/fan2go.nix
-    ../common/optional/lan-mouse.nix
-    ../common/optional/logitech.nix
-    ../common/optional/keyboards.nix
-    ../common/optional/tailscale.nix
-    ../common/optional/limine.nix
-    ../common/optional/plymouth.nix
-    ../common/optional/sops.nix
-    ../common/optional/btrfs.nix
     ../common/optional/restic-maintenance.nix
-    ../common/optional/restic.nix
   ];
-
-  # ── Base ─────────────────────────────────────────────────────────────────────
-  # Fan control is fan2go (../common/optional/fan2go.nix), for moving-average
-  # temperature smoothing — fancontrol only point-sampled and hunted on CPU spikes.
-  custom.base.enable = true;
 
   # ── Steam gamescope session (greeter "Steam" entry) ──────────────────────────
   # gaming.nix enables gamescopeSession but leaves args empty, so gamescope
@@ -91,23 +60,12 @@
     # than this host.
   };
 
-  # ── Fonts ────────────────────────────────────────────────────────────────────
-  # Microsoft core fonts (Georgia, Times New Roman, Arial, …) — the CV build's
-  # Puppeteer render expects Georgia. Merges with base.nix's fonts.packages;
-  # unfree is already allowed flake-wide.
-  fonts.packages = [ pkgs.corefonts ];
-
   # ── Login greeter: DP-3 only ─────────────────────────────────────────────────
   # The greeter's Hyprland would otherwise light the rotated 4K monitor too and
   # centre the login there. Appended to productivity.nix's greeter config.
   services.displayManager.dux-greeter.compositor.customConfig = ''
     hl.monitor({ output = "DP-2", disabled = true })
   '';
-
-  # ── DDC/CI ───────────────────────────────────────────────────────────────────
-  # Loads i2c-dev and grants i2c-bus access (the "i2c" group / seat users) so the
-  # DMS brightness slider can drive external-monitor brightness via ddcutil.
-  hardware.i2c.enable = true;
 
   # ── RGB ──────────────────────────────────────────────────────────────────────
   # OpenRGB for the board/RAM/peripheral lighting: the package plus its udev
@@ -153,8 +111,6 @@
 
     # ── Bootloader ──────────────────────────────────────────────────────────────
     # Limine (themed menu + generation cap) comes from ../common/optional/limine.nix.
-    loader.efi.canTouchEfiVariables = true;
-
     # Windows boots off the same ESP (its disk has no ESP of its own). systemd-boot
     # auto-detected it; Limine needs an explicit chainload entry.
     loader.limine.extraEntries = ''
