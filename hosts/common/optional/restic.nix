@@ -62,55 +62,18 @@ let
   user = config.custom.base.username;
   home = config.users.users.${user}.home;
 
-  endpointHost = "s3.eu-central-003.backblazeb2.com";
-  endpoint = "https://${endpointHost}";
+  common = import ../restic-common.nix { inherit lib pkgs; };
+  inherit (common) endpointHost waitForB2;
   repository = "s3:${endpointHost}/maxabbot-workstation-backup/${host}";
 
   secrets = config.sops.secrets;
   hostSecrets = ../../../secrets/${host}.yaml;
-  hc = secrets."restic-workstation/healthchecks-url".path;
-  curl = "${pkgs.curl}/bin/curl";
+  ping = common.ping secrets."restic-workstation/healthchecks-url".path;
 
-  # A monitoring failure must never become a job failure.
-  ping = suffix: ''
-    ${curl} -fsS -m 20 --retry 3 --retry-delay 5 -o /dev/null \
-      "$(cat ${lib.escapeShellArg hc})${suffix}" || true
-  '';
-
-  # A Persistent timer fires right after boot or resume, usually before the
-  # network is up — and on the laptop, possibly before wifi has joined at all.
-  # Wait up to five minutes for B2 to answer (any HTTP status counts) rather
-  # than fail and page over a slow DHCP lease.
-  waitForB2 = ''
-    for _ in $(seq 1 20); do
-      ${curl} -sS -m 10 -o /dev/null ${lib.escapeShellArg endpoint} && break
-      sleep 15
-    done
-  '';
-
-  # This is a gaming machine as well. Stay out of the way.
-  quiet = {
-    Nice = 19;
-    CPUSchedulingPolicy = "idle";
-    IOSchedulingClass = "idle";
-
-    # root, so it can read every file, but nothing it can write outside its
-    # cache and runtime directories (the module sets those).
-    ProtectSystem = "strict";
+  # Reads every file (root), writes nothing outside its cache and runtime
+  # directories (the module sets those).
+  quiet = common.quiet // {
     ProtectHome = "read-only";
-    PrivateDevices = true;
-    ProtectKernelTunables = true;
-    ProtectKernelModules = true;
-    ProtectControlGroups = true;
-    RestrictNamespaces = true;
-    RestrictRealtime = true;
-    LockPersonality = true;
-    NoNewPrivileges = true;
-    RestrictAddressFamilies = [
-      "AF_INET"
-      "AF_INET6"
-      "AF_UNIX"
-    ];
   };
 
   # Off until this host's secrets file has the restic-workstation block. sops

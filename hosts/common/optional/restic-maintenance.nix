@@ -43,10 +43,11 @@
   ...
 }:
 let
-  repository = "s3:s3.eu-central-003.backblazeb2.com/maxabbot-homelab-backup";
-  endpoint = "https://s3.eu-central-003.backblazeb2.com";
+  common = import ../restic-common.nix { inherit lib pkgs; };
+  repository = "s3:${common.endpointHost}/maxabbot-homelab-backup";
 
   secrets = config.sops.secrets;
+  ping = common.ping secrets."restic/healthchecks-url".path;
 
   mkResticScript =
     name: args:
@@ -57,30 +58,14 @@ let
       export RESTIC_PASSWORD_FILE=${lib.escapeShellArg secrets."restic/repo-password".path}
       export RESTIC_CACHE_DIR="$CACHE_DIRECTORY"
 
-      hc="$(cat ${lib.escapeShellArg secrets."restic/healthchecks-url".path})"
-      ping() {
-        # A monitoring failure must never become a job failure.
-        ${pkgs.curl}/bin/curl -fsS -m 20 --retry 3 --retry-delay 5 \
-          -o /dev/null "$hc$1" || true
-      }
-
-      # A Persistent timer fires right after boot or resume, often before the
-      # network is really up, and network-online.target means little on a
-      # workstation. Wait up to five minutes for B2 to answer at all (any HTTP
-      # status counts) before treating it as a failure, so a slow DHCP lease
-      # does not page as a broken backup.
-      for _ in $(seq 1 20); do
-        ${pkgs.curl}/bin/curl -sS -m 10 -o /dev/null ${lib.escapeShellArg endpoint} && break
-        sleep 15
-      done
-
-      ping "/start"
+      ${common.waitForB2}
+      ${ping "/start"}
       if ${pkgs.restic}/bin/restic ${lib.concatStringsSep " " args}; then
-        ping ""
+        ${ping ""}
         exit 0
       else
         rc=$?
-        ping "/fail"
+        ${ping "/fail"}
         exit "$rc"
       fi
     '';
@@ -92,28 +77,11 @@ let
 
     CacheDirectory = "restic";
     CacheDirectoryMode = "0700";
-
-    # This is a gaming machine as well. Stay out of the way.
-    Nice = 19;
-    CPUSchedulingPolicy = "idle";
-    IOSchedulingClass = "idle";
-
-    ProtectSystem = "strict";
+  }
+  // common.quiet
+  // {
     ProtectHome = true;
     PrivateTmp = true;
-    PrivateDevices = true;
-    ProtectKernelTunables = true;
-    ProtectKernelModules = true;
-    ProtectControlGroups = true;
-    RestrictNamespaces = true;
-    RestrictRealtime = true;
-    LockPersonality = true;
-    NoNewPrivileges = true;
-    RestrictAddressFamilies = [
-      "AF_INET"
-      "AF_INET6"
-      "AF_UNIX"
-    ];
   };
 
   unitDeps = {
