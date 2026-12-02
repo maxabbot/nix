@@ -1,0 +1,50 @@
+name: Update flake.lock
+
+# Weekly `nix flake update` as a pull request (branch update_flake_lock_action;
+# reruns update the same PR). The PR body lists each input's old and new rev.
+# Merge it, then `nixup` on each host: nh shows the package-level diff before
+# switching. A DMS, Stylix or nixpkgs bump that breaks something shows up as
+# a failed CI run on the PR.
+#
+# Needs Settings → Actions → General → "Allow GitHub Actions to create and
+# approve pull requests" on, or the PR step fails.
+
+on:
+  schedule:
+    # Sunday 17:00 UTC = Monday 06:00 NZDT (05:00 NZST).
+    - cron: "0 17 * * 0"
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # to dispatch CI below
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Update flake.lock and open/refresh the PR
+        id: update
+        uses: DeterminateSystems/update-flake-lock@v29
+        with:
+          pr-title: "flake.lock: weekly update"
+          commit-msg: "flake.lock: weekly update"
+
+      # A PR opened with GITHUB_TOKEN doesn't trigger other workflows, so CI
+      # wouldn't run on it. workflow_dispatch is the exception: run CI on the
+      # update branch, and its result shows on the PR's commit. (It builds
+      # the DMS checks too — no base ref to diff against, and flake.lock
+      # changed anyway.)
+      - name: Run CI on the update
+        if: steps.update.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref update_flake_lock_action

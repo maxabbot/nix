@@ -159,6 +159,8 @@
         # DMS lock-screen background (modules/home/wm/dms.nix): the rainbow Nix
         # snowflake the Limine menu shows, rendered from the palette.
         lockWallpaper = "${mkPkgs.gruvbox-wallpapers}/rainbow-nix.png";
+        # Voice dictation (home/max/dictation.nix): voxtype + Whisper on the GPU.
+        dictation = false;
         # Software KVM (home/max/lan-mouse.nix) — the module-system ignores
         # function-signature defaults for HM args, so the off-default lives here.
         lanMouse = {
@@ -269,6 +271,7 @@
             wallpaper = ./config/wallpapers/waterfall-3.jpg;
             wallpaperPortrait = ./config/wallpapers/cave.jpg;
             wallpaperEngine = true;
+            dictation = true;
             monitors = {
               # DP-2: 4K portrait monitor (left); 90° rotation + 1.5x scale → logical 1440x2560
               secondary = "DP-2,3840x2160@60,0x0,1.5,transform,1";

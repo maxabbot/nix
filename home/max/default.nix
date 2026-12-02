@@ -18,6 +18,7 @@
     ../../modules/home/default.nix
     ./calendar.nix
     ./claude.nix
+    ./dictation.nix
     ./opencode.nix
     ./git.nix
     ./cli.nix

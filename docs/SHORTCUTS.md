@@ -2,7 +2,7 @@
 
 Gruvbox Material Dark · @host@
 
-¹ laptop hosts only · ² multi-monitor only
+¹ laptop hosts only · ² multi-monitor only · ³ home-desktop only
 
 ## Window Manager
 
@@ -50,6 +50,8 @@ Gruvbox Material Dark · @host@
 | Super + Shift + D | Wake all screens |
 | Super + Shift + T | Toggle touchpad ¹ |
 | Super + Shift + G | Toggle gaming mode |
+| Super + Z | Dictation: start / stop and type ³ |
+| Super + Shift + Z | Dictation: cancel ³ |
 | **Screenshots** | |
 | Print | Screenshot focused window (to clipboard) |
 | Super + Print | Screenshot picker |

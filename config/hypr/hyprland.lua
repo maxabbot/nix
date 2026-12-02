@@ -609,6 +609,12 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"),        { locked = true, description = "Next track" })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"),    { locked = true, description = "Prev track" })
 
+-- Voice dictation (home/max/dictation.nix): tap to record, tap again to type
+-- what was said. Toggle, not hold-to-talk — see that file. Does nothing on a
+-- host without voxtype.
+hl.bind(mainMod .. " + Z",         hl.dsp.exec_cmd("voxtype record toggle"),                                              { description = "Dictation start/stop" })
+hl.bind(mainMod .. " + SHIFT + Z", hl.dsp.exec_cmd("voxtype record cancel"),                                              { description = "Dictation cancel" })
+
 -- Gaming toggle
 -- The connectors come from monitors.lua, so the script works on any host.
 hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/gaming-toggle.sh " .. mon.primary .. " " .. mon.secondary), { description = "Toggle gaming mode" })
