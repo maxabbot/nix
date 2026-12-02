@@ -56,10 +56,15 @@
   # The NixOS CUDA team's cache: Hydra doesn't build unfree CUDA packages, so
   # cache.nixos.org has no ollama-cuda. nix.settings only reach nix-daemon
   # after a switch, so the first switch with this file would compile
-  # ollama-cuda; pass the cache by hand that once (root's options are trusted):
-  #   sudo nixos-rebuild switch --flake /etc/nixos#home-desktop \
+  # ollama-cuda and cudnn (fetching ~900 MB archives from NVIDIA). Prebuild
+  # the system once as root with the cache passed by hand (only root's
+  # substituter options are trusted; nixup-safe's own `nix build` runs as
+  # max), then run nixup-safe, which finds everything already in the store:
+  #   sudo nix build --no-link \
+  #     /etc/nixos#nixosConfigurations.home-desktop.config.system.build.toplevel \
   #     --option extra-substituters https://cache.nixos-cuda.org \
   #     --option extra-trusted-public-keys cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=
+  #   nixup-safe
   nix.settings = {
     substituters = [ "https://cache.nixos-cuda.org" ];
     trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];
