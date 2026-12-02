@@ -32,6 +32,7 @@
 }:
 let
   cfg = config.custom.hm;
+  outputs = import ./outputs.nix { inherit lib; } cfg;
   k = cfg.kanshi;
 
   hasDocked = k.docked.left != null && k.docked.right != null;
@@ -126,8 +127,13 @@ in
       };
       scale = lib.mkOption {
         type = lib.types.float;
-        # + 0.0: monitors strings write integral scales as "2", and the type is float.
-        default = builtins.fromJSON (fromPrimary 3 "1") + 0.0;
+        default =
+          if cfg.monitors.primary == null then
+            1.0
+          else
+            lib.defaultTo (throw "kanshi.nix: custom.hm.monitors.primary has scale \"auto\"; set custom.hm.kanshi.internal.scale to the number kanshi should use.") (
+              outputs.scaleOf cfg.monitors.primary
+            );
         defaultText = lib.literalMD "the scale in `custom.hm.monitors.primary`, else `1.0`";
       };
     };

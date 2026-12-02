@@ -17,6 +17,8 @@
   # Defaulted in flake.nix sharedHmArgs — a `? {...}` default here would be
   # ignored (the module system resolves args before signature defaults apply).
   lanMouse,
+  # The port hosts/common/optional/lan-mouse.nix opens (and passes in).
+  lanMousePort,
   ...
 }:
 {
@@ -31,7 +33,7 @@
     xdg.configFile."lan-mouse/config.toml".source =
       (pkgs.formats.toml { }).generate "lan-mouse-config.toml"
         {
-          port = 4242;
+          port = lanMousePort;
           ${lanMouse.position} = {
             hostname = lanMouse.peer;
             activate_on_startup = lanMouse.activateOnStartup or false;

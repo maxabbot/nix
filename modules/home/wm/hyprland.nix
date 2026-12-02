@@ -39,10 +39,10 @@ let
     )
   );
 
+  outputs = import ./outputs.nix { inherit lib; } cfg;
+
   # A rotated secondary carries its own portrait image or the cheat-sheet.
-  secRotated =
-    cfg.monitors.secondary != null
-    && (import ./outputs.nix { inherit lib; } cfg).isPortrait cfg.monitors.secondary;
+  secRotated = cfg.monitors.secondary != null && outputs.isPortrait cfg.monitors.secondary;
 
   # Every `awww img`: fill the output, wipe in. The hypr scripts share the same
   # flags (AWWW_FX in config/hypr-scripts/lib.sh).
@@ -252,7 +252,8 @@ let
   # match the internal panel instead (so Steam comes out oversized on a docked
   # 1x external until it restarts). Applies to every XWayland app that reads
   # Xft.dpi.
-  monitorScale = s: builtins.fromJSON (lib.strings.trim (builtins.elemAt (lib.splitString "," s) 3));
+  # A scale of "auto" can't be known here; guess 1x (Steam starts small).
+  monitorScale = s: lib.defaultTo 1 (outputs.scaleOf s);
   xScale =
     if cfg.monitors.secondary != null then
       monitorScale cfg.monitors.secondary

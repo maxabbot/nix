@@ -7,6 +7,9 @@
 # and 5/7 (the same, flipped) are portrait — as wallpaper-redress.sh checks at
 # runtime.
 #
+# Also parses a monitor string's scale (scaleOf), for kanshi.nix and
+# hyprland.nix's Xft.dpi.
+#
 # Usage: outputs = import ./outputs.nix { inherit lib; } config.custom.hm;
 { lib }:
 cfg:
@@ -31,9 +34,21 @@ let
     ];
 
   connector = s: lib.head (lib.splitString "," s);
+
+  # The scale field of a monitor string as a float, or null for "auto" (or a
+  # missing field): Hyprland picks that scale at runtime, so Nix can't know it.
+  # Callers decide what null means (a guess, or an error asking for a value).
+  scaleOf =
+    s:
+    let
+      parts = map lib.trim (lib.splitString "," s);
+      field = if builtins.length parts >= 4 then builtins.elemAt parts 3 else "auto";
+    in
+    # + 0.0: integral scales are written as "2", and callers want a float.
+    if field == "auto" then null else builtins.fromJSON field + 0.0;
 in
 rec {
-  inherit isPortrait;
+  inherit isPortrait scaleOf;
   portraitOutputs = map connector (lib.filter isPortrait monitorStrings);
   landscapeOutputs = map connector (lib.filter (s: !isPortrait s) monitorStrings);
   hasPortrait = portraitOutputs != [ ];

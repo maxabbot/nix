@@ -188,6 +188,63 @@ let
                      'hl.dsp.window.close({ window = hl.get_window("''${selector}") })'
   '';
 
+  # Quick Settings detail page shared by the nixMonitor and dankscale tiles: a
+  # card holding the plugin's own bar popout (root.popoutContent) minus its
+  # close button. `extra` is QML for the card itself (e.g. lifecycle hooks).
+  # Inserted inside single-quoted shell strings, so no apostrophes.
+  ccDetailPage =
+    {
+      loaderId,
+      height,
+      extra ? "",
+    }:
+    ''
+      ccDetailHeight: ${toString height}
+      ccDetailContent: Component {
+          Rectangle {
+              width: parent.width
+              height: Math.min(parent.height, ${loaderId}.implicitHeight + Theme.spacingL * 2)
+              radius: Theme.cornerRadius
+              color: Theme.nestedSurface
+              border.color: Theme.outlineMedium
+              border.width: Theme.layerOutlineWidth
+              clip: true
+              ${extra}
+              Loader {
+                  id: ${loaderId}
+                  anchors.left: parent.left
+                  anchors.right: parent.right
+                  anchors.top: parent.top
+                  anchors.margins: Theme.spacingL
+                  sourceComponent: root.popoutContent
+                  onLoaded: item.showCloseButton = false
+              }
+          }
+      }
+    '';
+
+  # deviceBatteries' level as a vertical gauge (the system monitor's look,
+  # config/dms/BarSystemMonitor.qml) in its plugin colours; `anchor` centres
+  # it across the bar (verticalCenter on horizontal bars, horizontalCenter on
+  # vertical ones).
+  batteryGauge = anchor: ''
+    Rectangle {
+        anchors.${anchor}: parent.${anchor}
+        width: Math.max(3, Math.round(root.iconSize * 0.22))
+        height: Math.round(root.iconSize * 0.85)
+        radius: width / 2
+        color: Theme.withAlpha(Theme.surfaceText, 0.18)
+        visible: root.lowest !== null
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: parent.height * Math.max(0, Math.min(1, (root.lowest?.percent ?? 0) / 100))
+            radius: parent.radius
+            color: root.levelColor(root.lowest)
+        }
+    }'';
+
   # Nix Monitor reads its commands from config.json inside its own directory
   # (hardcoded to plugins/NixMonitor/), so the file ships with the plugin.
   # Rebuild and GC mirror NixPanel: `nh os switch`, and `nh clean user` —
@@ -263,29 +320,10 @@ let
     ccWidgetSecondaryText: root.isLoading ? "Loading…" : root.generationCount + " gens · " + root.storeSize + (root.canCompareVersions && !root.isUpToDate ? " · update" : "")
     ccWidgetIsActive: root.storeSizeGB > root.gcThresholdGB || (root.canCompareVersions && !root.isUpToDate)
     ccWidgetIsToggle: false
-    ccDetailHeight: 500
-    ccDetailContent: Component {
-        Rectangle {
-            width: parent.width
-            height: Math.min(parent.height, nixDetail.implicitHeight + Theme.spacingL * 2)
-            radius: Theme.cornerRadius
-            color: Theme.nestedSurface
-            border.color: Theme.outlineMedium
-            border.width: Theme.layerOutlineWidth
-            clip: true
-
-            Loader {
-                id: nixDetail
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Theme.spacingL
-                sourceComponent: root.popoutContent
-                onLoaded: item.showCloseButton = false
-            }
-        }
-    }
-
+    ${ccDetailPage {
+      loaderId = "nixDetail";
+      height = 500;
+    }}
     popoutWidth: 450'
     ${lib.getExe pkgs.jq} '.capabilities += ["control-center"]' $out/plugin.json > plugin.json
     cp plugin.json $out/plugin.json
@@ -329,31 +367,14 @@ let
         substituteInPlace $out/Tailscale.qml \
           --replace-fail '    onCcWidgetToggled: TailscaleService.toggleConnection()
     ' '    onCcWidgetToggled: TailscaleService.toggleConnection()
-        ccDetailHeight: 480
-        ccDetailContent: Component {
-            Rectangle {
-                width: parent.width
-                height: Math.min(parent.height, tsDetail.implicitHeight + Theme.spacingL * 2)
-                radius: Theme.cornerRadius
-                color: Theme.nestedSurface
-                border.color: Theme.outlineMedium
-                border.width: Theme.layerOutlineWidth
-                clip: true
-
-                Component.onCompleted: TailscaleService.acquireDetails()
-                Component.onDestruction: TailscaleService.releaseDetails()
-
-                Loader {
-                    id: tsDetail
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: Theme.spacingL
-                    sourceComponent: root.popoutContent
-                    onLoaded: item.showCloseButton = false
-                }
-            }
-        }
+        ${ccDetailPage {
+          loaderId = "tsDetail";
+          height = 480;
+          extra = ''
+            Component.onCompleted: TailscaleService.acquireDetails()
+            Component.onDestruction: TailscaleService.releaseDetails()
+          '';
+        }}
     '
   '';
 
@@ -386,44 +407,14 @@ let
                     color: root.levelColor(root.lowest)
                     anchors.verticalCenter: parent.verticalCenter
                 }' \
-                     'Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(3, Math.round(root.iconSize * 0.22))
-                    height: Math.round(root.iconSize * 0.85)
-                    radius: width / 2
-                    color: Theme.withAlpha(Theme.surfaceText, 0.18)
-                    visible: root.lowest !== null
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: parent.height * Math.max(0, Math.min(1, (root.lowest?.percent ?? 0) / 100))
-                        radius: parent.radius
-                        color: root.levelColor(root.lowest)
-                    }
-                }' \
+                     '${batteryGauge "verticalCenter"}' \
       --replace-fail 'StyledText {
                     text: root.lowest ? root.lowest.percent : ""
                     font.pixelSize: root.textSize
                     color: root.levelColor(root.lowest)
                     anchors.horizontalCenter: parent.horizontalCenter
                 }' \
-                     'Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.max(3, Math.round(root.iconSize * 0.22))
-                    height: Math.round(root.iconSize * 0.85)
-                    radius: width / 2
-                    color: Theme.withAlpha(Theme.surfaceText, 0.18)
-                    visible: root.lowest !== null
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: parent.height * Math.max(0, Math.min(1, (root.lowest?.percent ?? 0) / 100))
-                        radius: parent.radius
-                        color: root.levelColor(root.lowest)
-                    }
-                }'
+                     '${batteryGauge "horizontalCenter"}'
   '';
 
   # dir: directory name under plugins/ (only NixMonitor's matters — see above).

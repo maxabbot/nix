@@ -76,15 +76,17 @@ and nixfmt were already clean. Items are C-numbered; strike-through = done.
   bodies are `config/dms/patches/*.qml`; `controlCenterAdd` derives from
   `controlCenterOrder`; `barWidget` → `ifInstalled`; `patchPlugin` helper in
   dms-plugins.nix. *Not done:* one named binding per patch group (the chain
-  is commented per group instead), and the nixMonitor/dankscale
-  `ccDetailContent` and deviceBatteries gauge copies in dms-plugins.nix.
+  is commented per group instead). The nixMonitor/dankscale detail page and
+  the deviceBatteries gauge copies became `ccDetailPage` / `batteryGauge`
+  (2026-12-02; plugin output identical bar whitespace).
 - ~~C18~~ `config/hypr-scripts/lib.sh`: `GAMING_STATE_FILE`, `AWWW_FX`,
   `newest_wins`, `wait_kanshi_applied` (Nix side: `awwwFx`).
   `outputs.nix`'s `isPortrait` (transform 1/3/5/7) is the one rotated test.
   gaming-toggle's DPMS kick goes through dpms.sh. hyprland.lua's gaming rules
   driven by one `gameClasses` list. *Not done:* login/activation could call
   `wallpaper-redress.sh` instead of choosing portrait vs cheat-sheet
-  themselves; shortcuts-wallpaper.sh's three python3 passes.
+  themselves. shortcuts-wallpaper.sh's three python3 passes are one awk
+  function (2026-12-02; same HTML).
 - ~~C19~~ kanshi.nix helpers (`internalOn`/`internalOff`/`anyOther`/
   `profile`); generated config identical.
 - ~~C20~~ `hosts/common/restic-common.nix`: endpoint, B2 wait, ping,
@@ -93,8 +95,8 @@ and nixfmt were already clean. Items are C-numbered; strike-through = done.
   `monitors.primaryName` defaults from `monitors.primary`.
 - ~~C22~~ eza/bat/Zed/nano duplicates; base.nix's system copies of HM tools
   kept for root/non-HM sessions (commented). CLAUDE.md states the
-  `home/max` vs `modules/home` rule. *Not done:* lan-mouse's port 4242 is
-  still written in both the NixOS and HM module.
+  `home/max` vs `modules/home` rule. lan-mouse's port is set once, in
+  the NixOS module, and passed to HM as `lanMousePort` (2026-12-02).
 
 ### Comments and docs
 
@@ -106,10 +108,13 @@ and nixfmt were already clean. Items are C-numbered; strike-through = done.
 - ~~C25~~ PACKAGES.md, TODO.md, SHORTCUTS.md, config-comparison.md,
   README.md and both framework guides re-synced with the code.
 
-### Latent (not fixed)
+### Latent
 
-- `builtins.fromJSON` on a monitor's scale (hyprland.nix, kanshi.nix) fails
-  evaluation on `scale = auto`, which `monitorToLua` allows; no host uses it.
+- ~~`builtins.fromJSON` on a monitor's scale (hyprland.nix, kanshi.nix) fails
+  evaluation on `scale = auto`, which `monitorToLua` allows.~~ Fixed
+  2026-12-02: `outputs.nix`'s `scaleOf` returns null for `auto`; Xft.dpi
+  guesses 1x, and kanshi's internal-scale default stops with a message asking
+  for an explicit `custom.hm.kanshi.internal.scale`.
 
 ## Tooling results
 

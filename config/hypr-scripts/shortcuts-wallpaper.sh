@@ -18,7 +18,7 @@ PNG="$CACHE/shortcuts-wallpaper.png"
 
 # Need pandoc (md->html), Chrome (html->png) and awww (set wallpaper). If any
 # is missing, bail quietly so Hyprland startup is never blocked.
-for bin in pandoc google-chrome-stable awww python3; do
+for bin in pandoc google-chrome-stable awww; do
   if ! command -v "$bin" >/dev/null 2>&1; then
     echo "shortcuts-wallpaper: '$bin' not found, skipping" >&2
     exit 0
@@ -38,35 +38,20 @@ if [[ -s "$PNG" && -f "$STAMP" && "$(cat "$STAMP")" == "$want_stamp" ]]; then
   exec awww img "$PNG" --outputs "$OUTPUT" "${AWWW_FX[@]}"
 fi
 
-# Split markdown at the first ## heading that should start the right column.
-# Left column: Window Manager + Tmux. Right column: everything from ## Zsh on.
-# The path goes in via the environment — never interpolate shell strings into
-# Python source.
-export SHORTCUTS_SRC="$SRC"
-LEFT_MD=$(python3 -c '
-import os, re
-md = open(os.environ["SHORTCUTS_SRC"]).read()
-m = re.search(r"^## Zsh", md, re.MULTILINE)
-# header block = H1 + intro paragraph (everything before first ## section)
-hdr_end = re.search(r"^## ", md, re.MULTILINE).start()
-print(md[hdr_end:m.start()], end="")
-')
-RIGHT_MD=$(python3 -c '
-import os, re
-md = open(os.environ["SHORTCUTS_SRC"]).read()
-m = re.search(r"^## Zsh", md, re.MULTILINE)
-print(md[m.start():], end="")
-')
-HEADER_MD=$(python3 -c '
-import os, re
-md = open(os.environ["SHORTCUTS_SRC"]).read()
-hdr_end = re.search(r"^## ", md, re.MULTILINE).start()
-print(md[:hdr_end], end="")
-')
-
-LEFT_HTML=$(printf '%s' "$LEFT_MD"   | pandoc -f gfm -t html)
-RIGHT_HTML=$(printf '%s' "$RIGHT_MD"  | pandoc -f gfm -t html)
-HEADER_HTML=$(printf '%s' "$HEADER_MD" | pandoc -f gfm -t html)
+# Three parts of the markdown, each rendered to HTML: the header (the H1 and
+# intro, before the first ## section), the left column (from there to
+# ## Zsh: Window Manager, Tmux) and the right column (## Zsh onwards).
+part_html() {
+  awk -v want="$1" '
+    /^## /    { sections = 1 }
+    /^## Zsh/ { right = 1 }
+    { part = !sections ? "header" : right ? "right" : "left" }
+    part == want
+  ' "$SRC" | pandoc -f gfm -t html
+}
+HEADER_HTML=$(part_html header)
+LEFT_HTML=$(part_html left)
+RIGHT_HTML=$(part_html right)
 
 # Build a self-contained page with explicit flexbox columns — avoids
 # headless-Chrome CSS multi-column rendering bugs.
