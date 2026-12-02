@@ -32,7 +32,7 @@ in
         settings.baseURL = "http://home-desktop:11434/v1";
         models = {
           "qwen3.5:9b" = ollamaModel "Qwen 3.5 9B";
-          "gemma4:12b" = ollamaModel "Gemma 4 12B";
+          "gemma4:12b-it-qat" = ollamaModel "Gemma 4 12B (QAT)";
         };
       };
       model = "ollama/qwen3.5:9b";

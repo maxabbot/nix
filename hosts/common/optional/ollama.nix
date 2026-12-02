@@ -34,7 +34,10 @@
     port = 11434;
     loadModels = [
       "qwen3.5:9b" # opencode's default: fits with a long context
-      "gemma4:12b" # general chat
+      # Writing quality. Google's quantisation-aware-trained checkpoint, not the
+      # plain `12b` tag (a post-hoc Q4_K_M): the int4 loss was trained out, so
+      # near-bf16 quality at 7.2 GB against 8.0.
+      "gemma4:12b-it-qat"
     ];
     environmentVariables = {
       # Ollama's default context is 4k tokens, which a coding agent's system
