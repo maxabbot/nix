@@ -4,11 +4,9 @@
 # custom-node code. Listens everywhere, firewall opens tailscale0 alone.
 #
 # The service module is unstable's (26.05 has none), imported by path like
-# productivity.nix's dux-greeter. The package comes from a separate unstable
-# import with cudaSupport — pkgs.unstable is CPU-only torch — and that exact
-# instance is what cache.nixos-cuda.org builds (ollama.nix adds the cache),
-# so torch arrives prebuilt. Don't set cudaCapabilities: it changes every
-# hash and the cache stops matching.
+# productivity.nix's dux-greeter. The package is pkgs.unstableCuda's (flake.nix;
+# pkgs.unstable's torch is CPU-only), prebuilt on cache.nixos-cuda.org, which
+# ollama.nix adds.
 #
 # Models: `models` below are fixed-output fetches pinned to a Hugging Face
 # revision, symlinked into /var/lib/comfyui/models. The first switch
@@ -32,14 +30,6 @@
   ...
 }:
 let
-  cudaPkgs = import inputs.nixpkgs-unstable {
-    inherit (pkgs.stdenv.hostPlatform) system;
-    config = {
-      allowUnfree = true;
-      cudaSupport = true;
-    };
-  };
-
   # Hugging Face file pinned to a commit; hash is the LFS sha256 (from the
   # API's tree listing, so no download is needed to fill it in).
   hf =
@@ -77,7 +67,7 @@ in
 
   services.comfyui = {
     enable = true;
-    package = cudaPkgs.comfyui;
+    package = pkgs.unstableCuda.comfyui;
     listen = [
       "0.0.0.0"
       "::"

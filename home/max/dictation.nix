@@ -1,6 +1,7 @@
 # Voice dictation — voxtype (whisper.cpp on the GPU via Vulkan) types what you
-# say at the cursor. Enabled per host by the `dictation` hmArg (flake.nix;
-# home-desktop only for now).
+# say at the cursor. Enabled per host by the `dictation` hmArg (flake.nix):
+# home-desktop runs it on the RTX 4070, framework on its Arc iGPU — local on
+# both, so the laptop doesn't need the desktop on or the tailnet up.
 #
 # Super+Z starts recording (a beep), Super+Z again stops it: the speech is
 # transcribed and typed into the focused window with wtype (clipboard if that
@@ -18,6 +19,7 @@
 {
   lib,
   pkgs,
+  osConfig,
   # Defaulted in flake.nix sharedHmArgs (like lanMouse).
   dictation,
   ...
@@ -76,9 +78,10 @@ in
       };
       Service = {
         ExecStart = "${lib.getExe voxtype} -q daemon";
-        # whisper.cpp's Vulkan backend may pick the 13700K's iGPU as device 0.
-        # NVIDIA-specific: drop it when enabling this on framework (Arc only).
-        Environment = [ "VOXTYPE_VULKAN_DEVICE=nvidia" ];
+        # whisper.cpp's Vulkan backend may pick an iGPU (the 13700K's) as
+        # device 0; on an NVIDIA host point it at the card. framework has only
+        # the Arc, which is device 0 anyway.
+        Environment = lib.optional (lib.elem "nvidia" osConfig.services.xserver.videoDrivers) "VOXTYPE_VULKAN_DEVICE=nvidia";
         Restart = "on-failure";
         RestartSec = 5;
         Slice = "app.slice";

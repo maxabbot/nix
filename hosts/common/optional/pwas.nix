@@ -2,12 +2,17 @@
 # gets its own .desktop entry, taskbar icon, and chromeless window (no tabs/
 # URL bar), sharing the default Chrome profile's login session. `icon` is a
 # theme icon name (Papirus, the Stylix icon theme, ships Teams/Chat/WhatsApp/
-# Outlook/OneDrive) or an absolute svg/png path for apps Papirus lacks (Immich).
+# Outlook/OneDrive) or an absolute svg/png path for apps Papirus lacks (Immich,
+# Open WebUI).
 { pkgs, lib, ... }:
 let
   immichLogo = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/immich-app/immich/v2.7.5/design/immich-logo.svg";
     hash = "sha256-36XvcE0HhUkUMGwMIkFzvaJxD4/A3/6314aQ9Y+YEaY=";
+  };
+  openWebuiLogo = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/open-webui/open-webui/v0.13.4/static/static/favicon.svg";
+    hash = "sha256-o2D5idu4+OfpqQa6zLRkjpqQxGD7qrVlJH6kAVVNCrs=";
   };
   apps = [
     {
@@ -46,6 +51,14 @@ let
       name = "Immich";
       icon = immichLogo;
       url = "https://immich.lab.maxabbot.com/";
+    }
+    # Chat with home-desktop's Ollama (open-webui.nix) — tailnet-only, and
+    # the desktop must be on. Plain http, so the browser won't give it the
+    # microphone (voice input needs a secure origin); dictate with Super+Z.
+    {
+      name = "AI Chat";
+      icon = openWebuiLogo;
+      url = "http://home-desktop:8080/";
     }
   ];
   mkPwa =

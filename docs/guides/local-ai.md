@@ -1,14 +1,19 @@
 # Local AI on home-desktop
 
-LLMs (Ollama) and image/video generation (ComfyUI) on home-desktop's RTX 4070
-(12 GB), used from either workstation over the tailnet. Config:
+LLMs (Ollama, with Open WebUI as a chat page) and image/video generation
+(ComfyUI) on home-desktop's RTX 4070 (12 GB), used from either workstation over
+the tailnet. Config:
 [`ollama.nix`](../../hosts/common/optional/ollama.nix),
+[`open-webui.nix`](../../hosts/common/optional/open-webui.nix),
 [`comfyui.nix`](../../hosts/common/optional/comfyui.nix) and
 [`opencode.nix`](../../home/max/opencode.nix) (the coding agent, both hosts).
+Voice dictation ([`dictation.nix`](../../home/max/dictation.nix)) is separate:
+it runs locally on each machine's own GPU.
 
 | Service | URL | Notes |
 |---|---|---|
 | Ollama | `http://home-desktop:11434` | No auth — tailnet-only |
+| Open WebUI | `http://home-desktop:8080` | The "AI Chat" app; single-user, no login — tailnet-only |
 | ComfyUI | `http://home-desktop:8188` | No auth — tailnet-only |
 
 Both need home-desktop on and on the tailnet. It's on WiFi, so there's no
@@ -40,6 +45,7 @@ models (~16 GB); Ollama's (~14 GB) download in the background afterwards
 - [ ] `ollama run qwen3.5:9b --verbose`, then `ollama ps` in another terminal:
       `100% GPU`, CONTEXT `32768`
 - [ ] From framework: `curl http://home-desktop:11434/api/tags` answers
+- [ ] "AI Chat" app opens from framework and answers with `qwen3.5:9b`
 - [ ] `opencode` in a project on framework — replies come from
       `ollama/qwen3.5:9b`
 - [ ] `http://home-desktop:8188` → Workflow → Browse Templates →
@@ -63,6 +69,26 @@ prints the speeds: "prompt eval rate" is reading, "eval rate" is writing.
 **ComfyUI**: the bundled templates (Workflow → Browse Templates) cover each
 model family and name the files they need. Output lands in
 `/var/lib/comfyui/output/`.
+
+**Open WebUI** ("AI Chat" in the launcher): pick a model at the top. Its own
+voice button won't work — the page is plain http, so the browser withholds the
+microphone — but Super+Z dictation types into it like anywhere else.
+
+## Voice dictation
+
+Super+Z starts recording (a beep), Super+Z again stops and types the text at
+the cursor; Super+Shift+Z cancels. Whisper large-v3-turbo (8-bit, 874 MB)
+runs on the machine's own GPU through Vulkan, loading only for each
+transcription, so it holds no VRAM in between and works offline.
+
+Measured on framework's Arc B390 (2026-12-02), a 10-second sentence: 1.9 s to
+transcribe, 2.8 s including the model load. The very first run takes ~6 s
+while the GPU shaders compile. home-desktop's 4070 should be well under that.
+
+- [ ] home-desktop: `systemctl --user status voxtype`; Super+Z in a text box
+- [ ] framework: the same
+
+`journalctl --user -u voxtype` shows each transcription and its timing.
 
 ## VRAM is shared
 

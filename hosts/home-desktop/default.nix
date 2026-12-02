@@ -12,6 +12,7 @@
     ../common/optional/restic-maintenance.nix
     ../common/optional/ollama.nix
     ../common/optional/comfyui.nix
+    ../common/optional/open-webui.nix
   ];
 
   # ── Steam gamescope session (greeter "Steam" entry) ──────────────────────────

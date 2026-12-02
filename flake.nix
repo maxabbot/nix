@@ -129,6 +129,18 @@
               inherit system;
               config.allowUnfree = true;
             };
+            # unstable with cudaSupport, for the GPU apps on home-desktop
+            # (comfyui.nix, open-webui.nix). This exact instance is what
+            # cache.nixos-cuda.org builds, so CUDA torch & co. arrive prebuilt;
+            # don't add cudaCapabilities, it changes every hash. Lazy, so a
+            # host that never uses it never evaluates it.
+            unstableCuda = import inputs.nixpkgs-unstable {
+              inherit system;
+              config = {
+                allowUnfree = true;
+                cudaSupport = true;
+              };
+            };
           })
           inputs.lmms-appimage.overlays.default
         ];
@@ -312,6 +324,8 @@
             compositor = "hyprland";
             wallpaper = ./config/wallpapers/mountains-2.png;
             wallpaperNight = ./config/wallpapers/waterfall-2.png;
+            # Whisper on the Arc iGPU (Vulkan), so it works off the tailnet too.
+            dictation = true;
             # 2.8K 120 Hz internal panel at 2x. kanshi's internal output, mode
             # and scale default to this string, so its "undocked" profile
             # matches the static Hyprland declaration and there's no scale flash
