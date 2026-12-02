@@ -74,7 +74,7 @@ home-desktop only:
 - [x] **Obsidian off EOL Electron** — unstable's 1.15.0 renders on Electron 43 (tested 2026-11-27); the Electron 42 hold and the last `permittedInsecurePackages` entry are gone. Since replaced by upstream's AppImage on its own Electron (`pkgs/obsidian-appimage/`)
 - [ ] **Hardware-test the 2026-12-01 clarity refactor** (AUDIT.md "Clarity pass") — paths that only run on real events:
   - [ ] Gaming mode on/off (`Super+Shift+G`) on home-desktop: the portrait screen comes back lit (DPMS kick now via `dpms.sh`), and the wallpaper matches day/night (`hypr-wallpaper --force`)
-  - [ ] framework dock/undock: both externals light up (`dock-kick.sh` / `tv-fit.sh` now use `lib.sh`), and a newly connected screen gets a wallpaper (`wallpaper-fill.sh`)
+  - [x] framework dock/undock (OK 2026-12-02): both externals light up (`dock-kick.sh` / `tv-fit.sh` now use `lib.sh`), and a newly connected screen gets a wallpaper (`wallpaper-fill.sh`)
   - [ ] home-desktop: next `restic-check` / `restic-prune` run still pings healthchecks.io (scripts now from `restic-common.nix`)
 - [ ] **Local AI first switch on home-desktop** — Ollama, ComfyUI, opencode (2026-12-02). The first switch needs the CUDA cache passed by hand, then the checks: [`docs/guides/local-ai.md`](docs/guides/local-ai.md). Fill in measured speeds there
 - [ ] **C14: drop the DMS legacy-dir migration** — on home-desktop, check `~/.config/DankMaterialShell` and `~/.local/state/DankMaterialShell` are symlinks to `dms`; if so, delete `dmsLegacyDirsMove` (and `dmsLegacyDirsLink` unless something still uses the old path) from `modules/home/wm/dms.nix`
