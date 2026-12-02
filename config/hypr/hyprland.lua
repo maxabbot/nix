@@ -393,14 +393,28 @@ pcall(function() require("dms.windowrules") end)
 
 local mainMod = "SUPER"
 
+-- Launch a long-lived app in its own systemd scope under app.slice. A bare
+-- exec_cmd leaves the app in Hyprland's own cgroup
+-- (wayland-wm@hyprland.desktop.service), and systemd-oomd (base.nix) kills
+-- whole cgroups: a browser filling RAM would take the compositor with it.
+-- The DMS launcher already scopes what it starts. systemd-run, not
+-- `uwsm app`: same result, ~20 ms against ~200 ms of Python start-up per
+-- keypress. --scope execs in place, so the PID Hyprland spawned is the
+-- app's and "[workspace …]" exec rules still match. One-shot commands
+-- (dms ipc, wpctl, scripts) don't need this.
+local function app(cmd)
+    local name = (cmd:match("^%S+") or "app"):gsub("^.*/", ""):gsub("[^%w_.-]", "_")
+    return "systemd-run --user --scope --quiet --collect --slice=app.slice --unit=app-hypr-" .. name .. "-$$ -- " .. cmd
+end
+
 -- Apps
-hl.bind(mainMod .. " + Return",     hl.dsp.exec_cmd(apps.terminal),                   { description = "Terminal" })
-hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd("thunar"),                        { description = "Files" })
-hl.bind(mainMod .. " + B",          hl.dsp.exec_cmd(apps.browser),                    { description = "Browser" })
+hl.bind(mainMod .. " + Return",     hl.dsp.exec_cmd(app(apps.terminal)),              { description = "Terminal" })
+hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(app("thunar")),                   { description = "Files" })
+hl.bind(mainMod .. " + B",          hl.dsp.exec_cmd(app(apps.browser)),               { description = "Browser" })
 -- DMS launcher: apps, file search, nix run, window switcher
 hl.bind(mainMod .. " + D",          hl.dsp.exec_cmd("dms ipc launcher toggle"),       { description = "Launcher" })
 -- cava audio visualiser — opens on workspace 4 without stealing focus
-hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("[workspace 4 silent] kitty --class cava -e cava"), { description = "Cava visualiser" })
+hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("[workspace 4 silent] " .. app("kitty --class cava -e cava")), { description = "Cava visualiser" })
 
 -- Window management
 -- window.close, not window.kill: kill SIGKILLs the window's PID, taking every
@@ -515,7 +529,7 @@ local function appScratchpad(name, class, cmd)
     scratchpadRule(name)
     return function()
         if #hl.get_windows({ class = class, workspace = "special:" .. name }) == 0 then
-            hl.dispatch(hl.dsp.exec_cmd("[workspace special:" .. name .. "] " .. cmd))
+            hl.dispatch(hl.dsp.exec_cmd("[workspace special:" .. name .. "] " .. app(cmd)))
         else
             hl.dispatch(hl.dsp.workspace.toggle_special(name))
         end

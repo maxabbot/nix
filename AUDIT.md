@@ -197,7 +197,7 @@ framework at the next reinstall (disko can't add LUKS in place), or move the
 admin key onto a hardware token now (age-plugin-yubikey), which also keeps it
 away from user-level processes.
 
-### 🟡 S11 — B2 versioning doesn't stop a key holder (fix tested; rollout pending)
+### ~~🟡 S11 — B2 versioning doesn't stop a key holder~~ — fixed 2026-12-02
 **Confirmed from Backblaze's docs (2026-11-27).** Both restic files rely on "a
 delete is a hide that lives 30 days". That holds for restic's own deletes,
 which name no version. But B2's S3 `DeleteObject` *with* a `versionId`
@@ -231,11 +231,11 @@ tested, and nobody, the account owner included, can erase a locked version.
 Its cost is that nothing can be deleted early, which the 30-day lifecycle
 rule already implies for anything restic deletes.
 
-**Remaining (B2 web UI):** set Object Lock + default retention Compliance
-30 days on `maxabbot-workstation-backup` and the homelab bucket (and update
-nixos-homelab's restic comments/docs to match). The comments in `restic.nix`
-and `restic-maintenance.nix` are already updated. Then delete the scratch
-bucket and its key once its 1-day lock has run out.
+**Rolled out 2026-12-02:** Object Lock with default retention Compliance
+30 days is on for `maxabbot-workstation-backup` and the homelab bucket;
+nixos-homelab's docs and comments are updated to match. Objects written
+before that stay unprotected until pruned or aged out. Left: delete the
+scratch bucket and its key once its 1-day lock has run out (TODO.md).
 
 Original plan, kept for the record: **run `docs/b2-object-lock-test.sh`** against a scratch bucket (Object
 Lock, Governance, 1 day) with a read/write key lacking `bypassGovernance`. It

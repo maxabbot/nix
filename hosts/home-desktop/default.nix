@@ -10,6 +10,7 @@
     ../common/optional/gaming-streaming.nix
     ../common/optional/fan2go.nix
     ../common/optional/restic-maintenance.nix
+    ../common/optional/ollama.nix
   ];
 
   # ── Steam gamescope session (greeter "Steam" entry) ──────────────────────────

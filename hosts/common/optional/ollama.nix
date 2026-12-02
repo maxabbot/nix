@@ -1,0 +1,64 @@
+# Ollama — local LLMs on the GPU (home-desktop, RTX 4070, 12 GB VRAM).
+#
+# Served to the tailnet only: Ollama has no authentication at all, so anyone
+# who can reach the port can use the GPU and pull/delete models. It listens on
+# every interface, but the firewall opens it on tailscale0 alone (the
+# lan-mouse.nix pattern). Clients use http://home-desktop:11434 — opencode
+# (home/max/opencode.nix) from either workstation, or
+# `OLLAMA_HOST=home-desktop ollama run <model>`.
+#
+# Models in `loadModels` are pulled by ollama-model-loader.service after a
+# switch (in the background; several GB over WiFi). Others can be pulled by
+# hand (`ollama pull <tag>`) — syncModels is off, so those aren't deleted.
+# They live in /var/lib/ollama.
+#
+# VRAM is shared with games: a model unloads after 5 minutes idle (Ollama's
+# default OLLAMA_KEEP_ALIVE), so leave that alone rather than pinning one.
+{ config, pkgs, ... }:
+{
+  assertions = [
+    {
+      assertion = config.services.tailscale.enable;
+      message = "ollama.nix opens its port on tailscale0 only; import tailscale.nix as well.";
+    }
+  ];
+
+  services.ollama = {
+    enable = true;
+    # The CUDA build. Unstable's: Ollama ships support for new model
+    # architectures every few releases (stable 26.05 lags by weeks), and
+    # the package is self-contained. Prebuilt on cache.nixos-cuda.org (below) —
+    # without it this compiles CUDA kernels for an hour or more.
+    package = pkgs.unstable.ollama-cuda;
+    host = "0.0.0.0";
+    port = 11434;
+    loadModels = [
+      "qwen3.5:9b" # opencode's default: fits with a long context
+      "gemma4:12b" # general chat
+    ];
+    environmentVariables = {
+      # Ollama's default context is 4k tokens, which a coding agent's system
+      # prompt and tool definitions alone nearly fill (opencode truncates and
+      # tool calls start failing). 32k fits beside a 9–12B model in 12 GB
+      # with flash attention and an 8-bit KV cache (half fp16's size, and
+      # near-lossless). `ollama ps` shows the context a loaded model got.
+      OLLAMA_CONTEXT_LENGTH = "32768";
+      OLLAMA_FLASH_ATTENTION = "1";
+      OLLAMA_KV_CACHE_TYPE = "q8_0";
+    };
+  };
+
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ config.services.ollama.port ];
+
+  # The NixOS CUDA team's cache: Hydra doesn't build unfree CUDA packages, so
+  # cache.nixos.org has no ollama-cuda. nix.settings only reach nix-daemon
+  # after a switch, so the first switch with this file would compile
+  # ollama-cuda; pass the cache by hand that once (root's options are trusted):
+  #   sudo nixos-rebuild switch --flake /etc/nixos#home-desktop \
+  #     --option extra-substituters https://cache.nixos-cuda.org \
+  #     --option extra-trusted-public-keys cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=
+  nix.settings = {
+    substituters = [ "https://cache.nixos-cuda.org" ];
+    trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];
+  };
+}

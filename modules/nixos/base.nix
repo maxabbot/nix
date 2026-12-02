@@ -301,5 +301,20 @@ in
     # Compressed RAM swap. Gives memory pressure somewhere to spill during large
     # rebuilds; on framework it fills before the @swap swapfile does.
     zramSwap.enable = true;
+
+    # ── Userspace OOM killer ─────────────────────────────────────────────────
+    # NixOS runs systemd-oomd by default but monitors no cgroups, so it never
+    # acts. These have it kill the worst cgroup once memory pressure (time
+    # stalled on reclaim) stays high, before the desktop freezes — the kernel's
+    # OOM killer only fires when RAM *and* swap are gone, and framework has
+    # ~47 GiB of swap. Pressure, not free memory, which is also why this is
+    # oomd and not earlyoom. User slices cover apps; the system slice covers
+    # nix-daemon builds (and ollama on home-desktop). oomd kills a whole
+    # cgroup, so keybind-launched apps get their own scope (`app()` in
+    # config/hypr/hyprland.lua) rather than sharing Hyprland's.
+    systemd.oomd = {
+      enableUserSlices = true;
+      enableSystemSlice = true;
+    };
   };
 }
