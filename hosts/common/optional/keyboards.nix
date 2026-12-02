@@ -1,6 +1,6 @@
 # keyboards.nix — configurator / flashing access for the programmable keyboards
-# (NuPhy Air75 V3, splitkb Aurora Sofle v2 running Vial). Imported by the hosts
-# the keyboards get plugged into (home-desktop, framework).
+# (NuPhy Air75 V3, splitkb Aurora Sofle v2 running Vial) and the Keychron M7
+# mouse. Imported by the hosts they get plugged into (home-desktop, framework).
 { pkgs, ... }:
 {
   # QMK udev rules (bootloader/DFU access for flashing the Sofle).
@@ -29,6 +29,17 @@
         destination = "/etc/udev/rules.d/59-vial.rules";
         text = ''
           KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", MODE="0660", TAG+="uaccess"
+        '';
+      })
+      # Keychron (vendor 3434: the M7 mouse, wired or via its 8K receiver) —
+      # hidraw access for the Keychron Launcher WebHID configurator (Chrome
+      # only). Vendor-wide, so any later Keychron board works too. Over
+      # Bluetooth the device has no USB vendor attr; configure it wired.
+      (pkgs.writeTextFile {
+        name = "keychron-udev-rules";
+        destination = "/etc/udev/rules.d/59-keychron.rules";
+        text = ''
+          KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"
         '';
       })
     ];
