@@ -76,6 +76,7 @@ home-desktop only:
   - [ ] Gaming mode on/off (`Super+Shift+G`) on home-desktop: the portrait screen comes back lit (DPMS kick now via `dpms.sh`), and the wallpaper matches day/night (`hypr-wallpaper --force`)
   - [ ] framework dock/undock: both externals light up (`dock-kick.sh` / `tv-fit.sh` now use `lib.sh`), and a newly connected screen gets a wallpaper (`wallpaper-fill.sh`)
   - [ ] home-desktop: next `restic-check` / `restic-prune` run still pings healthchecks.io (scripts now from `restic-common.nix`)
+- [ ] **Local AI first switch on home-desktop** — Ollama, ComfyUI, opencode (2026-12-02). The first switch needs the CUDA cache passed by hand, then the checks: [`docs/guides/local-ai.md`](docs/guides/local-ai.md). Fill in measured speeds there
 - [ ] **C14: drop the DMS legacy-dir migration** — on home-desktop, check `~/.config/DankMaterialShell` and `~/.local/state/DankMaterialShell` are symlinks to `dms`; if so, delete `dmsLegacyDirsMove` (and `dmsLegacyDirsLink` unless something still uses the old path) from `modules/home/wm/dms.nix`
 - [x] **B2 Object Lock (AUDIT.md S11)** — tested and on for both buckets 2026-12-02 (Compliance, 30 days)
 - [ ] **Delete the Object Lock scratch bucket and its key** in the B2 web UI, from 2026-12-03 (its 1-day lock must run out first)
