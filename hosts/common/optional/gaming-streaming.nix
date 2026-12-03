@@ -13,7 +13,6 @@
     ./moonlight.nix
   ];
 
-  # obs-studio comes from streaming-tools.nix (imported alongside this module).
   services.apollo = {
     enable = true;
     # apollo-flake's newest commit builds Apollo 0.4.7-alpha.1 (2025), its

@@ -39,11 +39,11 @@ custom.base.{enable, username, timezone, powerManagement, firewall, hashedPasswo
 | `productivity.nix` | Hyprland, the DMS greeter (unstable's `dux-greeter` module + package on greetd — DMS 2.1 split the greeter out of the shell, so 26.05's `dms-greeter` module is disabled; in its own Lua Hyprland; hosts append monitor/cursor lines to `compositor.customConfig`; its background is DMS's lock wallpaper), PipeWire, core desktop apps, syncthing. Syncthing: flake-authoritative (`overrideDevices`/`overrideFolders`, so GUI changes revert on rebuild), folder `~/SyncDrive` shared with the homelab (hub, tailnet) and the workstations, plus `obsidian` (`~/Obsidian`, on the hosts in `obsidianHosts`, shared with the homelab only; `workspace*.json` and `.git` ignored), every peer dialled by tailnet name with discovery, relays and UPnP off (its port is tailnet-only on the laptop, like KDE Connect's); each workstation's cert/key comes from `secrets/<hostname>.yaml` when that file exists (hosts without one generate their own), so device IDs survive a reinstall. Peers/folders are mirrored in the nixos-homelab repo — change both |
 | `stylix.nix` | Stylix theming (base16 Gruvbox Material, fonts, cursor) |
 | `creative-apps.nix` | GIMP, Inkscape, Krita; LMMS 1.3 (upstream AppImage via `lmms-appimage` flake input, not nixpkgs' stale 1.2.2) + Surge XT for LV2 synths |
-| `streaming-tools.nix` | OBS, Shotcut, RustDesk, gpu-screen-recorder |
+| `streaming-tools.nix` | Shotcut, LosslessCut, gpu-screen-recorder |
 | `google-chrome.nix` | Google Chrome |
 | `onedrive.nix` | OneDrive sync via `onedriver` (FUSE, on-demand files) — run `onedriver-launcher` once per machine to add the account/mountpoint |
 | `pwas.nix` | Declarative "installed" web apps (Teams, Google Chat, WhatsApp, Outlook, OneDrive, Immich and AI Chat — tailnet-only) via Chrome `--app` mode — `.desktop` entries generated with `makeDesktopItem`, edit the `apps` list here to add/remove. `icon` is required: a Papirus name, or a store path for apps Papirus lacks (Immich and AI Chat use pinned upstream logos) |
-| `comms.nix` | Slack, Zoom (Discord is per-user, in `home/max/discord.nix`) |
+| `comms.nix` | Zoom (Discord is per-user, in `home/max/discord.nix`) |
 | `nvidia.nix` | NVIDIA driver (open, RTX 40-series) |
 | `cuda.nix` | CUDA / cuDNN stack |
 | `gaming.nix` | Steam, Gamemode, Gamescope, Mangohud, controllers |

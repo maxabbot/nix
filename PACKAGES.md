@@ -87,7 +87,6 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 
 | App | Purpose |
 |-----|---------|
-| Slack | Work chat |
 | Discord | Community chat — with Vencord via Nixcord (`home/max/discord.nix`): Stylix theme, ClearURLs, Spotify Controls, image zoom, translate, … |
 | Zoom | Video calls |
 
@@ -144,11 +143,9 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 
 | App | Purpose |
 |-----|---------|
-| OBS Studio | Screen/game capture and streaming |
 | Shotcut | Video editor |
 | LosslessCut | Fast lossless video trimmer |
 | gpu-screen-recorder | Low-overhead GPU-accelerated recorder |
-| RustDesk | Remote desktop |
 | Moonlight | Game streaming client |
 | Apollo | Game streaming host (Sunshine fork) |
 

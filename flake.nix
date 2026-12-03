@@ -115,8 +115,8 @@
         config = {
           allowUnfree = true;
           # EOL Electrons nixpkgs flags as insecure. Keep this list empty: an
-          # EOL Electron is an unpatched Chromium. Slack and WinBoat come from
-          # unstable for this reason (comms.nix, winboat.nix); Discord (nixcord)
+          # EOL Electron is an unpatched Chromium. WinBoat comes from unstable
+          # for this reason (winboat.nix); Discord (nixcord)
           # and Obsidian (pkgs/obsidian-appimage) bundle their own Electron.
           permittedInsecurePackages = [ ];
         };

@@ -236,7 +236,7 @@ the site:
   the action; a MouseArea behind the face (`NotificationExpanded.qml`) makes a
   click anywhere else do the same. The jump to the app's window and workspace
   comes from `focus_on_activate` in `hyprland.lua`, set for the apps that
-  notify (kitty, Chrome and its PWAs, Firefox, Slack, Discord) — without it
+  notify (kitty, Chrome and its PWAs, Firefox, Discord) — without it
   Hyprland turns the app's focus request into an urgency hint.
 
 - **One island per event.** Every output's bar hosts its own island, and each

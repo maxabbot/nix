@@ -267,9 +267,9 @@ hl.layer_rule({ match = { namespace = "^dms:quick-capture-picker" }, no_anim = t
 -- clicking one (or its "Open") makes the app ask to be focused, which Hyprland
 -- otherwise downgrades to an urgency hint — no workspace switch. kitty for
 -- Claude Code's (OSC 99), Chrome and its PWA windows (chrome-<site>-Default),
--- Firefox, Slack, Discord. A list rather than misc.focus_on_activate so other
+-- Firefox, Discord. A list rather than misc.focus_on_activate so other
 -- apps can't yank focus.
-hl.window_rule({ match = { class = "kitty|google-chrome|chrome-.*|firefox|Slack|discord" }, focus_on_activate = true })
+hl.window_rule({ match = { class = "kitty|google-chrome|chrome-.*|firefox|discord" }, focus_on_activate = true })
 
 -- Gaming
 -- Match strings are regexes matched against the WHOLE class, so a bare
