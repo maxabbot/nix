@@ -23,6 +23,7 @@
     ./git.nix
     ./cli.nix
     ./desktop.nix
+    ./kando.nix
     ./lan-mouse.nix
     ./packages.nix
     ./spicetify.nix
