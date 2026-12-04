@@ -77,7 +77,6 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 | btop | System monitor (Gruvbox, vim keys) |
 | glances | System monitor (all-in-one overview) |
 | fastfetch | System info |
-| OneDrive | `onedriver` FUSE mount, files on demand (`onedriver-launcher` once per machine) |
 | Web apps | Teams, Google Chat, WhatsApp, Outlook, OneDrive, Immich as Chrome `--app` windows (`pwas.nix`) |
 | OpenRGB | RGB lighting control (home-desktop only) |
 

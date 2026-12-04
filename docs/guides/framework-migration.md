@@ -131,7 +131,7 @@ committed to a shared repo, which needs rotating, not moving.
   to the signed-in account; `microsoft365.com/onedrive` now 404s in the
   Copilot app), and `.pbix` files through the OneDrive client in the WinBoat
   guest, which is Microsoft's own and needs no consent. No personal OneDrive
-  is needed, so `onedriver-launcher` stays unused.
+  is needed, so onedriver was dropped (2026-12-04).
 
 ---
 

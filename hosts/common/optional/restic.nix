@@ -116,9 +116,8 @@ lib.mkMerge [
         # Skips anything with a CACHEDIR.TAG (Chromium/Electron caches, cargo
         # targets, …) without listing each one.
         "--exclude-caches"
-        # Stays on /home's filesystem: the onedriver FUSE mount (onedrive.nix)
-        # would otherwise pull the whole OneDrive down, and podman's btrfs
-        # subvolumes are images, not data.
+        # Stays on /home's filesystem: podman's btrfs subvolumes are images,
+        # not data, and a FUSE mount would pull its whole remote down.
         "--one-file-system"
       ];
 
