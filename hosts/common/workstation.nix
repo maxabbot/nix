@@ -13,6 +13,7 @@ _: {
     ./optional/cloud-tools.nix
     ./optional/productivity.nix
     ./optional/creative-apps.nix
+    ./optional/dj.nix
     ./optional/streaming-tools.nix
     ./optional/google-chrome.nix
     ./optional/comms.nix
