@@ -50,6 +50,9 @@ let
     repo = "Comfy-Org/Flux-2-Klein-4B";
     rev = "5b3abca5c0dc1ecd4eaf3340868d09063fc1c965";
   };
+
+  inherit (config.custom.base) username;
+  comfyOutput = "${config.users.users.${username}.home}/Pictures/ComfyUI";
 in
 {
   imports = [ "${inputs.nixpkgs-unstable}/nixos/modules/services/misc/comfyui.nix" ];
@@ -108,6 +111,16 @@ in
       }
     ];
   };
+
+  # Generated images land in ~/Pictures/ComfyUI rather than the root-only
+  # /var/lib/comfyui (0700), bind-mounted over the service's output/ (the
+  # bind is set up by systemd, so ProtectHome doesn't hide it). The folder
+  # is the user's, group comfyui and setgid, so the service can write and
+  # the user can browse and delete without sudo; restic backs it up.
+  systemd.tmpfiles.rules = [
+    "d ${comfyOutput} 2775 ${username} comfyui -"
+  ];
+  systemd.services.comfyui.serviceConfig.BindPaths = [ "${comfyOutput}:/var/lib/comfyui/output" ];
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ config.services.comfyui.port ];
 }
