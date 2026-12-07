@@ -110,11 +110,6 @@ in
       cheese
       stremio-linux-shell
       qbittorrent
-      # Local music library (FLAC tags, bit-perfect output); mpv stays the file default.
-      # Not declared: the collection folders live in its SQLite db, not strawberry.conf.
-      # Once per machine: Settings → Collection → Add → ~/SyncDrive/Music (the folder
-      # watcher and startup scan are on by default).
-      strawberry
       # Pre-alpha. From unstable: 26.05's snapshot is marked insecure (CVE-2026-58592)
       pkgs.unstable.ladybird
       # Games — the terminal ones live in terminal-toys.nix

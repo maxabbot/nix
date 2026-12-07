@@ -27,6 +27,7 @@
     ./lan-mouse.nix
     ./packages.nix
     ./spicetify.nix
+    ./tauon.nix
     ./discord.nix
     ./terminal-toys.nix
     ./tui-themes.nix

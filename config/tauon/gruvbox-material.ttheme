@@ -1,0 +1,92 @@
+#Tauon Music Box theme file — Gruvbox Material Dark
+# Template: @name-hex@ placeholders are filled from config/stylix/palette.nix
+# (palette-subst.nix). Hex lines are RRGGBB or RRGGBBAA, then two+ spaces, then
+# the key Tauon matches on (t_themeload.py). Unlisted keys keep Tauon defaults.
+
+#-Backgrounds-----
+
+@bg0Hard-hex@  top panel
+@bg0-hex@  tracklist panel
+@bg0Hard-hex@  side panel
+@bg1-hex@  bottom panel
+@bg0Hard-hex@  queue panel
+@bg0-hex@  playlist background
+@bg0-hex@  gallery background
+@bg0Hard-hex@  column bar background
+@bg0Hard-hex@  window frame
+
+#-Playlist-------
+
+@fg-hex@  track line
+@gray-hex@  track time
+@gray-hex@  track index
+@grayBright-hex@  track artist
+@grayBright-hex@  track album
+
+@yellow-hex@  track playing
+@yellow-hex@  index playing
+@yellow-hex@  artist playing
+@yellow-hex@  album playing
+@yellow-hex@  time playing
+
+@bg3-hex@  track missing
+
+@red-hex@  fav line
+@bg2-hex@  folder line
+@fgBright-hex@  folder title
+
+@yellow-hex@1a  playing highlight
+@fg-hex@14  select highlight
+@yellow-hex@  gallery highlight
+
+#-Bottom panel------
+
+@fg-hex@80  buttons off
+@fgBright-hex@  buttons over
+@yellow-hex@  buttons active
+
+@fg-hex@  playing time
+
+@yellow-hex@  seek bar
+@aqua-hex@  volume bar
+@bg2-hex@  seek bg
+@bg2-hex@  volume bg
+@bg2-hex@  scroll bar
+
+@fg-hex@64  mode off
+@fgBright-hex@  mode over
+@yellow-hex@  mode on
+
+@fg-hex@  bottom title
+
+#-Top panel---------
+
+@yellow-hex@  tab active line
+@fg-hex@  tab line
+@bg0Hard-hex@  tab background
+@bg1-hex@  tab over
+@bg2-hex@  tab active background
+@aqua-hex@  music vis
+
+#-Menu-------------
+
+@bg1-hex@  menu background
+@bg2-hex@  menu highlight
+@fg-hex@  menu text
+@bg4-hex@  menu disable text
+
+#-Misc--------------
+
+@grayBright-hex@  status text
+@fg-hex@  lyrics text
+
+#-Side panel--------
+
+@fgBright-hex@  title info
+@grayBright-hex@  extra info
+@bg1-hex@  art border
+
+#-Mini Mode---------
+
+@bg0Hard-hex@  mini bg
+@bg1-hex@  mini border
