@@ -61,6 +61,7 @@ let
       "video/webm"
       "audio/mpeg"
       "audio/flac"
+      "audio/x-flac"
     ];
     "onlyoffice-desktopeditors.desktop" = [
       # Krita's krita_csv.desktop (CSV as animation timing data) claims these.
