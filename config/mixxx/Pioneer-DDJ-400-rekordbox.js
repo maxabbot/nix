@@ -14,9 +14,8 @@
 //  * BEAT SYNC: press toggles sync (stays on, like Rekordbox); long press makes
 //    the deck the sync leader (Rekordbox's master).
 //  * LOAD: double-press clones the other deck (instant doubles), even onto a
-//    playing deck. Single presses load onto a playing deck too, since
-//    home/max/mixxx.nix turns Mixxx's playing-deck protection off (Rekordbox's
-//    Load Lock defaults to unlocked).
+//    playing deck. A single press still obeys Mixxx's playing-deck protection,
+//    which home/max/mixxx.nix keeps on (Rekordbox's Load Lock defaults off).
 //  * SHIFT + channel CUE: tap tempo; SHIFT + BEAT SYNC cycles ±6/10/16%/WIDE.
 //  * BEAT FX: one effect at a time (slot 1 of effect unit 1), like Rekordbox.
 //    BEAT FX SELECT (SHIFT: backwards) cycles Mixxx's visible effects;

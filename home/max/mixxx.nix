@@ -54,7 +54,9 @@ let
       Controls = {
         CueDefault = "1"; # cue mode: Pioneer (CDJ/Rekordbox behaviour and lights)
         RateRangePercent = "10"; # Rekordbox's default tempo range
-        LoadWhenDeckPlaying = "1"; # no playing-deck protection, like Rekordbox's default Load Lock off
+        # Playing-deck protection on: a single LOAD press can't replace the live
+        # track (Rekordbox defaults Load Lock off). Double-press doubles still work.
+        LoadWhenDeckPlaying = "0";
       };
     };
 
