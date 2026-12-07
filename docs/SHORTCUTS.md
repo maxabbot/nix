@@ -83,6 +83,9 @@ Gruvbox Material Dark · @host@
 | Ctrl + R | History search (atuin) |
 | Ctrl + T | File search (fzf) |
 | Alt + C | cd into dir (fzf) |
+| `**` Tab | Recursive file search (fzf) |
+| Tab | Complete — several matches open fzf (fzf-tab) |
+| Ctrl + Space / `/` | fzf-tab: multi-select / descend into dir |
 | Ctrl + F | Tmux sessionizer |
 | Esc Esc | Toggle sudo prefix |
 | `cd <query>` | Jump to frecent dir (zoxide) |

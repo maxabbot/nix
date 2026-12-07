@@ -2,6 +2,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -139,172 +140,189 @@ in
         weather = "wttr";
       };
 
-      initContent = ''
-        # ── Key bindings ────────────────────────────────────────────────────────
-        bindkey '^[[A'  history-substring-search-up
-        bindkey '^[[B'  history-substring-search-down
-        bindkey '^[[H'  beginning-of-line
-        bindkey '^[[F'  end-of-line
-        bindkey '^[[3~' delete-char
+      initContent = lib.mkMerge [
+        # fzf-tab: Tab completion through fzf. Its own slot rather than
+        # programs.zsh.plugins (HM sources those at 900): it must come after
+        # compinit (570) and after fzf's integration (910), whose completion.zsh
+        # rebinds Tab, but before syntax-highlighting (1200), which wraps widgets.
+        # Autosuggestions (700) re-wraps widgets every prompt, so it can go first.
+        (lib.mkOrder 920 ''
+          source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
+          zstyle ':completion:*' menu no
+          zstyle ':completion:*:descriptions' format '[%d]'
+          zstyle ':completion:*' list-colors ''${(s.:.)LS_COLORS}
+          zstyle ':fzf-tab:*' switch-group '<' '>'
+          zstyle ':fzf-tab:complete:(cd|z|eza|ls):*' fzf-preview 'eza -1 --color=always --icons $realpath'
+          zstyle ':fzf-tab:complete:(bat|cat|less|zeditor):*' fzf-preview '[[ -d $realpath ]] && eza -1 --color=always --icons $realpath || bat --color=always --style=numbers --line-range=:200 $realpath'
+          zstyle ':fzf-tab:complete:systemctl-*:*' fzf-preview 'SYSTEMD_COLORS=1 systemctl status $word'
+        '')
+        ''
+          # ── Key bindings ────────────────────────────────────────────────────────
+          bindkey '^[[A'  history-substring-search-up
+          bindkey '^[[B'  history-substring-search-down
+          bindkey '^[[H'  beginning-of-line
+          bindkey '^[[F'  end-of-line
+          bindkey '^[[3~' delete-char
 
-        # ESC-ESC to prepend/remove sudo
-        sudo-command-line() {
-          [[ -z $BUFFER ]] && zle up-history
-          if [[ $BUFFER == sudo\ * ]]; then
-            LBUFFER="''${LBUFFER#sudo }"
-          else
-            LBUFFER="sudo $LBUFFER"
-          fi
-        }
-        zle -N sudo-command-line
-        bindkey '\e\e' sudo-command-line
+          # ESC-ESC to prepend/remove sudo
+          sudo-command-line() {
+            [[ -z $BUFFER ]] && zle up-history
+            if [[ $BUFFER == sudo\ * ]]; then
+              LBUFFER="''${LBUFFER#sudo }"
+            else
+              LBUFFER="sudo $LBUFFER"
+            fi
+          }
+          zle -N sudo-command-line
+          bindkey '\e\e' sudo-command-line
 
-        # CTRL-f — tmux-sessionizer
-        bindkey -s '^f' 'tmux-sessionizer\n'
+          # CTRL-f — tmux-sessionizer
+          bindkey -s '^f' 'tmux-sessionizer\n'
 
-        # PATH additions (~/.local/bin, cargo, go) are home.sessionPath in
-        # home/max/cli.nix.
+          # PATH additions (~/.local/bin, cargo, go) are home.sessionPath in
+          # home/max/cli.nix.
 
-        # ── Rust ─────────────────────────────────────────────────────────────────
-        [[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+          # ── Rust ─────────────────────────────────────────────────────────────────
+          [[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
 
-        # fzf's key bindings come from programs.fzf below, and kubectl's
-        # completion from the _kubectl the package installs into site-functions.
+          # fzf's key bindings come from programs.fzf below, and kubectl's
+          # completion from the _kubectl the package installs into site-functions.
 
-        # ── Shell functions ───────────────────────────────────────────────────────
-        mkcd() { mkdir -p "$1" && cd "$1"; }
+          # ── Shell functions ───────────────────────────────────────────────────────
+          mkcd() { mkdir -p "$1" && cd "$1"; }
 
-        extract() {
-          if [ -f "$1" ]; then
-            case "$1" in
-              *.tar.bz2)  tar xjf "$1"    ;;
-              *.tar.gz)   tar xzf "$1"    ;;
-              *.bz2)      bunzip2 "$1"    ;;
-              *.rar)      unrar x "$1"    ;;
-              *.gz)       gunzip "$1"     ;;
-              *.tar)      tar xf "$1"     ;;
-              *.tgz)      tar xzf "$1"    ;;
-              *.zip)      unzip "$1"      ;;
-              *.Z)        uncompress "$1" ;;
-              *.7z)       7z x "$1"       ;;
-              *)          echo "'$1' cannot be extracted via extract()" ;;
-            esac
-          else
-            echo "'$1' is not a valid file"
-          fi
-        }
-
-        # nixshell hello ripgrep -c rg … → nix shell nixpkgs#hello nixpkgs#ripgrep -c rg …
-        # Package names up to the first flag get the prefix; the rest passes through.
-        nixshell() {
-          local -a pkgs
-          while (( $# )) && [[ $1 != -* ]]; do pkgs+=("nixpkgs#$1"); shift; done
-          nix shell "''${pkgs[@]}" "$@"
-        }
-        qfind()  { find . -iname "*$1*"; }
-        psgrep() { ps aux | grep -v grep | grep -i -e VSZ -e "$1"; }
-        gcl()    { git clone "$1" && cd "$(basename "$1" .git)"; }
-        mkvenv() { python -m venv "''${1:-.venv}" && source "''${1:-.venv}/bin/activate"; }
-        serve()  { python -m http.server "''${1:-8000}"; }
-        dclean() { podman system prune -af --volumes; }
-
-        sysup() {
-          nh os switch /etc/nixos
-          command -v rustup &>/dev/null && rustup update
-        }
-
-        # Build first, then decide how to apply. A live `switch` is unsafe when
-        # the new generation swaps out:
-        #   • systemd — the manager re-execs and restarts the Wayland session
-        #     (Hyprland dies, desktop freezes);
-        #   • the kernel — the running one can't load the new generation's
-        #     modules;
-        #   • the NVIDIA module — userspace jumps to the new driver while the
-        #     old nvidia.ko stays loaded, so new GL/Vulkan clients fail and
-        #     nvidia-persistenced won't start (and nh aborts before setting the
-        #     boot entry, leaving the generation half-applied).
-        # Any of these stages it for next boot instead. Kernel and NVIDIA are
-        # compared against the *booted* system — what's actually loaded — so a
-        # past live switch that changed them still counts.
-        _nixup_storename() {
-          # /nix/store/<hash>-<name>/… -> <name>; empty input -> "none"
-          [[ -n "$1" ]] || { echo none; return; }
-          echo "$1" | sed -E 's|^/nix/store/[^-]+-([^/]+).*|\1|'
-        }
-        _nixup_nvko() {
-          find -L "$1/kernel-modules/lib/modules/" -name 'nvidia.ko*' -print -quit 2>/dev/null \
-            | xargs -r readlink -f
-        }
-        nixup-safe() {
-          local flake=/etc/nixos host new_top cur new reasons=()
-          host=$(hostname)
-          echo ":: building configuration for $host …"
-          new_top=$(nix build --no-link --print-out-paths \
-            "$flake#nixosConfigurations.$host.config.system.build.toplevel") || {
-            echo ":: build failed — nothing applied"; return 1;
+          extract() {
+            if [ -f "$1" ]; then
+              case "$1" in
+                *.tar.bz2)  tar xjf "$1"    ;;
+                *.tar.gz)   tar xzf "$1"    ;;
+                *.bz2)      bunzip2 "$1"    ;;
+                *.rar)      unrar x "$1"    ;;
+                *.gz)       gunzip "$1"     ;;
+                *.tar)      tar xf "$1"     ;;
+                *.tgz)      tar xzf "$1"    ;;
+                *.zip)      unzip "$1"      ;;
+                *.Z)        uncompress "$1" ;;
+                *.7z)       7z x "$1"       ;;
+                *)          echo "'$1' cannot be extracted via extract()" ;;
+              esac
+            else
+              echo "'$1' is not a valid file"
+            fi
           }
 
-          # Full store paths, not names: a same-version rebuild (a dependency
-          # bump, as on 2026-11-30) still re-execs. Checked against booted as
-          # well as current, since a switch that died mid-way leaves current
-          # already new — and a session it killed leaves a stale uwsm
-          # bindpid unit, whose OnSuccess fires on the next user-manager
-          # re-exec and kills the session again. Only a reboot clears that.
-          new=$(readlink -f "$new_top/systemd")
-          for cur in /run/current-system /run/booted-system; do
-            cur=$(readlink -f "$cur/systemd")
-            if [[ "$cur" != "$new" ]]; then
-              reasons+=("systemd   $(_nixup_storename "$cur") (''${cur:11:8})  ->  $(_nixup_storename "$new") (''${new:11:8})  (re-exec restarts Hyprland)")
-              break
+          # nixshell hello ripgrep -c rg … → nix shell nixpkgs#hello nixpkgs#ripgrep -c rg …
+          # Package names up to the first flag get the prefix; the rest passes through.
+          nixshell() {
+            local -a pkgs
+            while (( $# )) && [[ $1 != -* ]]; do pkgs+=("nixpkgs#$1"); shift; done
+            nix shell "''${pkgs[@]}" "$@"
+          }
+          qfind()  { find . -iname "*$1*"; }
+          psgrep() { ps aux | grep -v grep | grep -i -e VSZ -e "$1"; }
+          gcl()    { git clone "$1" && cd "$(basename "$1" .git)"; }
+          mkvenv() { python -m venv "''${1:-.venv}" && source "''${1:-.venv}/bin/activate"; }
+          serve()  { python -m http.server "''${1:-8000}"; }
+          dclean() { podman system prune -af --volumes; }
+
+          sysup() {
+            nh os switch /etc/nixos
+            command -v rustup &>/dev/null && rustup update
+          }
+
+          # Build first, then decide how to apply. A live `switch` is unsafe when
+          # the new generation swaps out:
+          #   • systemd — the manager re-execs and restarts the Wayland session
+          #     (Hyprland dies, desktop freezes);
+          #   • the kernel — the running one can't load the new generation's
+          #     modules;
+          #   • the NVIDIA module — userspace jumps to the new driver while the
+          #     old nvidia.ko stays loaded, so new GL/Vulkan clients fail and
+          #     nvidia-persistenced won't start (and nh aborts before setting the
+          #     boot entry, leaving the generation half-applied).
+          # Any of these stages it for next boot instead. Kernel and NVIDIA are
+          # compared against the *booted* system — what's actually loaded — so a
+          # past live switch that changed them still counts.
+          _nixup_storename() {
+            # /nix/store/<hash>-<name>/… -> <name>; empty input -> "none"
+            [[ -n "$1" ]] || { echo none; return; }
+            echo "$1" | sed -E 's|^/nix/store/[^-]+-([^/]+).*|\1|'
+          }
+          _nixup_nvko() {
+            find -L "$1/kernel-modules/lib/modules/" -name 'nvidia.ko*' -print -quit 2>/dev/null \
+              | xargs -r readlink -f
+          }
+          nixup-safe() {
+            local flake=/etc/nixos host new_top cur new reasons=()
+            host=$(hostname)
+            echo ":: building configuration for $host …"
+            new_top=$(nix build --no-link --print-out-paths \
+              "$flake#nixosConfigurations.$host.config.system.build.toplevel") || {
+              echo ":: build failed — nothing applied"; return 1;
+            }
+
+            # Full store paths, not names: a same-version rebuild (a dependency
+            # bump, as on 2026-11-30) still re-execs. Checked against booted as
+            # well as current, since a switch that died mid-way leaves current
+            # already new — and a session it killed leaves a stale uwsm
+            # bindpid unit, whose OnSuccess fires on the next user-manager
+            # re-exec and kills the session again. Only a reboot clears that.
+            new=$(readlink -f "$new_top/systemd")
+            for cur in /run/current-system /run/booted-system; do
+              cur=$(readlink -f "$cur/systemd")
+              if [[ "$cur" != "$new" ]]; then
+                reasons+=("systemd   $(_nixup_storename "$cur") (''${cur:11:8})  ->  $(_nixup_storename "$new") (''${new:11:8})  (re-exec restarts Hyprland)")
+                break
+              fi
+            done
+
+            cur=$(_nixup_storename "$(readlink -f /run/booted-system/kernel)")
+            new=$(_nixup_storename "$(readlink -f "$new_top/kernel")")
+            [[ "$cur" != "$new" ]] && reasons+=("kernel    $cur  ->  $new  (new modules won't load)")
+
+            cur=$(_nixup_storename "$(_nixup_nvko /run/booted-system)")
+            new=$(_nixup_storename "$(_nixup_nvko "$new_top")")
+            [[ "$cur" != "$new" ]] && reasons+=("nvidia    $cur  ->  $new  (userspace/module mismatch)")
+
+            if (( ''${#reasons[@]} )); then
+              echo ":: not safe to switch live:"
+              printf '     %s\n' "''${reasons[@]}"
+              echo ":: staging for next boot instead."
+              nh os boot "$flake" || return 1
+              echo ":: staged. reboot to apply:  systemctl reboot"
+            else
+              echo ":: systemd, kernel and nvidia unchanged — live switch is safe."
+              nh os switch "$flake"
             fi
-          done
+          }
 
-          cur=$(_nixup_storename "$(readlink -f /run/booted-system/kernel)")
-          new=$(_nixup_storename "$(readlink -f "$new_top/kernel")")
-          [[ "$cur" != "$new" ]] && reasons+=("kernel    $cur  ->  $new  (new modules won't load)")
+          # Claude Code binds Ctrl+V to its clipboard image paste, but kitty maps the
+          # same key to paste_from_clipboard and a kitty `map` consumes the key before
+          # any byte reaches the pty. apps.nix therefore carries a conditional map that
+          # steps aside while the `in_claude` kitty user var is set; this wrapper owns
+          # the var's lifetime. OSC 1337 SetUserVar takes a base64 value (MQ== is "1");
+          # the same sequence with no `=value` unsets it.
+          claude() {
+            local rc
+            [[ -n ''${KITTY_WINDOW_ID-} ]] && printf '\e]1337;SetUserVar=in_claude=MQ==\a'
+            command claude "$@"
+            rc=$?
+            [[ -n ''${KITTY_WINDOW_ID-} ]] && printf '\e]1337;SetUserVar=in_claude\a'
+            return $rc
+          }
 
-          cur=$(_nixup_storename "$(_nixup_nvko /run/booted-system)")
-          new=$(_nixup_storename "$(_nixup_nvko "$new_top")")
-          [[ "$cur" != "$new" ]] && reasons+=("nvidia    $cur  ->  $new  (userspace/module mismatch)")
+          copypath() { print -n "''${1:-$PWD}" | wl-copy && echo "Copied: ''${1:-$PWD}"; }
+          copyfile() { wl-copy < "$1" && echo "Copied: $1"; }
 
-          if (( ''${#reasons[@]} )); then
-            echo ":: not safe to switch live:"
-            printf '     %s\n' "''${reasons[@]}"
-            echo ":: staging for next boot instead."
-            nh os boot "$flake" || return 1
-            echo ":: staged. reboot to apply:  systemctl reboot"
-          else
-            echo ":: systemd, kernel and nvidia unchanged — live switch is safe."
-            nh os switch "$flake"
-          fi
-        }
+          fcd() {
+            local dir
+            dir=$(find "''${1:-.}" -type d 2>/dev/null | fzf +m) && cd "$dir"
+          }
 
-        # Claude Code binds Ctrl+V to its clipboard image paste, but kitty maps the
-        # same key to paste_from_clipboard and a kitty `map` consumes the key before
-        # any byte reaches the pty. apps.nix therefore carries a conditional map that
-        # steps aside while the `in_claude` kitty user var is set; this wrapper owns
-        # the var's lifetime. OSC 1337 SetUserVar takes a base64 value (MQ== is "1");
-        # the same sequence with no `=value` unsets it.
-        claude() {
-          local rc
-          [[ -n ''${KITTY_WINDOW_ID-} ]] && printf '\e]1337;SetUserVar=in_claude=MQ==\a'
-          command claude "$@"
-          rc=$?
-          [[ -n ''${KITTY_WINDOW_ID-} ]] && printf '\e]1337;SetUserVar=in_claude\a'
-          return $rc
-        }
-
-        copypath() { print -n "''${1:-$PWD}" | wl-copy && echo "Copied: ''${1:-$PWD}"; }
-        copyfile() { wl-copy < "$1" && echo "Copied: $1"; }
-
-        fcd() {
-          local dir
-          dir=$(find "''${1:-.}" -type d 2>/dev/null | fzf +m) && cd "$dir"
-        }
-
-        # ── Local overrides ───────────────────────────────────────────────────────
-        [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
-      '';
+          # ── Local overrides ───────────────────────────────────────────────────────
+          [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+        ''
+      ];
     };
 
     # ── Starship prompt ────────────────────────────────────────────────────────────

@@ -1,0 +1,43 @@
+{
+  "Shell": [
+    { "subcat": "History & search", "key": "Ctrl+R", "desc": "History search (atuin)" },
+    { "subcat": "History & search", "key": "↑ / ↓", "desc": "History matching what's typed" },
+    { "subcat": "History & search", "key": "Ctrl+T", "desc": "Insert file path (fzf)" },
+    { "subcat": "History & search", "key": "Alt+C", "desc": "cd into a folder (fzf)" },
+    { "subcat": "History & search", "key": "**+Tab", "desc": "Recursive fuzzy file search (fzf)" },
+    { "subcat": "Tab completion (fzf-tab)", "key": "Tab", "desc": "Complete; several matches open a fuzzy list" },
+    { "subcat": "Tab completion (fzf-tab)", "key": "Shift+Tab", "desc": "Move up the list" },
+    { "subcat": "Tab completion (fzf-tab)", "key": "Ctrl+Space", "desc": "Select several entries" },
+    { "subcat": "Tab completion (fzf-tab)", "key": "/", "desc": "Accept folder, keep completing inside it" },
+    { "subcat": "Tab completion (fzf-tab)", "key": "< / >", "desc": "Switch completion group" },
+    { "subcat": "Tab completion (fzf-tab)", "key": "Alt+Enter", "desc": "Insert the typed query instead" },
+    { "subcat": "Line editing", "key": "Esc Esc", "desc": "Toggle sudo prefix" },
+    { "subcat": "Line editing", "key": "Ctrl+F", "desc": "Tmux sessionizer" },
+    { "subcat": "Commands", "key": "cd <query>", "desc": "Jump to a frecent folder (zoxide)" },
+    { "subcat": "Commands", "key": "y", "desc": "File manager, cd on exit (yazi)" },
+    { "subcat": "Commands", "key": "nixup", "desc": "Rebuild NixOS (nh)" },
+    { "subcat": "Commands", "key": "nixup-safe", "desc": "Rebuild; stage for boot if systemd/kernel changed" },
+    { "subcat": "Commands", "key": ", <cmd>", "desc": "Run a command without installing it (comma)" },
+    { "subcat": "Commands", "key": "ouch d <archive>", "desc": "Extract any archive" },
+    { "subcat": "Commands", "key": "tldr <cmd>", "desc": "Example-first help page" }
+  ],
+  "Tmux": [
+    { "subcat": "Windows (prefix Ctrl+A)", "key": "Prefix+C", "desc": "New window" },
+    { "subcat": "Windows (prefix Ctrl+A)", "key": "Prefix+N / P", "desc": "Next / prev window" },
+    { "subcat": "Windows (prefix Ctrl+A)", "key": "Prefix+1–9", "desc": "Switch window" },
+    { "subcat": "Panes", "key": "Prefix+|", "desc": "Split vertical" },
+    { "subcat": "Panes", "key": "Prefix+-", "desc": "Split horizontal" },
+    { "subcat": "Panes", "key": "Prefix+H J K L", "desc": "Focus pane" },
+    { "subcat": "Panes", "key": "Prefix+Shift+H J K L", "desc": "Resize pane" },
+    { "subcat": "Panes", "key": "Prefix+Z", "desc": "Zoom pane" },
+    { "subcat": "Sessions", "key": "Prefix+F", "desc": "Tmux sessionizer" },
+    { "subcat": "Sessions", "key": "Prefix+S", "desc": "Session list" },
+    { "subcat": "Sessions", "key": "Prefix+$", "desc": "Rename session" },
+    { "subcat": "Sessions", "key": "Prefix+D", "desc": "Detach" },
+    { "subcat": "Sessions", "key": "Prefix+R", "desc": "Reload config" },
+    { "subcat": "Copy mode", "key": "Prefix+[", "desc": "Enter copy mode" },
+    { "subcat": "Copy mode", "key": "V", "desc": "Start selection" },
+    { "subcat": "Copy mode", "key": "Ctrl+V", "desc": "Rectangle selection" },
+    { "subcat": "Copy mode", "key": "Y", "desc": "Copy and exit" }
+  ]
+}

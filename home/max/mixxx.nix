@@ -51,6 +51,11 @@ let
       ControllerPreset.${controller} =
         "${config.home.homeDirectory}/.mixxx/controllers/Pioneer-DDJ-400-rekordbox.midi.xml";
       Controller.${controller} = "1";
+      Controls = {
+        CueDefault = "1"; # cue mode: Pioneer (CDJ/Rekordbox behaviour and lights)
+        RateRangePercent = "10"; # Rekordbox's default tempo range
+        LoadWhenDeckPlaying = "1"; # no playing-deck protection, like Rekordbox's default Load Lock off
+      };
     };
 
     # BEAT FX SELECT steps through these, in this order; the mapping loads the

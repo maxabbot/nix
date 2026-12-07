@@ -14,7 +14,10 @@
 //  * BEAT SYNC: press toggles sync (stays on, like Rekordbox); long press makes
 //    the deck the sync leader (Rekordbox's master).
 //  * LOAD: double-press clones the other deck (instant doubles), even onto a
-//    playing deck. A single press still obeys Mixxx's playing-deck protection.
+//    playing deck. Single presses load onto a playing deck too, since
+//    home/max/mixxx.nix turns Mixxx's playing-deck protection off (Rekordbox's
+//    Load Lock defaults to unlocked).
+//  * SHIFT + channel CUE: tap tempo; SHIFT + BEAT SYNC cycles ±6/10/16%/WIDE.
 //  * BEAT FX: one effect at a time (slot 1 of effect unit 1), like Rekordbox.
 //    BEAT FX SELECT (SHIFT: backwards) cycles Mixxx's visible effects;
 //    BEAT < / > halve / double the effect's first parameter (the beat length
@@ -131,3 +134,20 @@ PioneerDDJ400.beatFxRightPressed = function(_channel, _control, value) {
         PioneerDDJ400.changeBeatFxLength(2);
     }
 };
+
+//
+// SHIFT + channel CUE: tap tempo (stock: toggle quantize, which now starts on)
+//
+
+PioneerDDJ400.toggleQuantize = function(_channel, _control, value, _status, group) {
+    if (value) {
+        engine.setValue(group, "tempo_tap", 1);
+    }
+};
+
+//
+// SHIFT + BEAT SYNC tempo ranges: Rekordbox's ±6/10/16%/WIDE (stock ends at
+// 25%). WIDE is Mixxx's widest range, ±90%.
+//
+
+PioneerDDJ400.tempoRanges = [0.06, 0.10, 0.16, 0.90];

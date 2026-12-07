@@ -842,6 +842,23 @@ let
           }
         ]) closers
       )
+      # The Super+/ keybind overlay lists only Hyprland binds (parsed from
+      # hyprland.lua). Merge the shell and tmux keys from
+      # config/dms/cli-keybinds.json in as extra categories, baked in at build
+      # time. Only the overlay's cheatsheet gets them, not KeybindsService's
+      # editable binds, so they never appear in Settings → Keybinds. Their
+      # empty action makes them display-only (canExecuteAction refuses it).
+      # docs/SHORTCUTS.md carries the same keys for the cheat-sheet wallpaper:
+      # change both.
+      ++ [
+        {
+          file = "Services/KeybindsService.qml";
+          from = "root.cheatsheet = JSON.parse(text);";
+          to = ''
+            root.cheatsheet = JSON.parse(text);
+                                root.cheatsheet.binds = Object.assign(root.cheatsheet.binds || {}, ${builtins.toJSON (lib.importJSON ../../../config/dms/cli-keybinds.json)});'';
+        }
+      ]
     )).overrideAttrs
       (old: {
         postInstall = old.postInstall + ''

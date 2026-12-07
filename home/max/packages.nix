@@ -102,6 +102,8 @@ in
       tealdeer # tldr client — simplified man-page examples
       watchexec # run commands on file change
       mdr # render markdown in the terminal
+      tokei # lines of code by language, fast (cloc's successor)
+      ouch # one CLI for every archive: `ouch d x.tar.zst`, `ouch c dir out.zip`, `ouch l`
     ]
     # GUI-only apps — skipped when no compositor is configured
     ++ lib.optionals gui [
