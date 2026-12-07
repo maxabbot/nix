@@ -76,7 +76,7 @@ microphone — but Super+Z dictation types into it like anywhere else.
 
 ## Voice dictation
 
-Super+Z starts recording (a beep), Super+Z again stops and types the text at
+Super+Z starts recording, Super+Z again stops and types the text at
 the cursor; Super+Shift+Z cancels. Whisper large-v3-turbo (8-bit, 874 MB)
 runs on the machine's own GPU through Vulkan, loading only for each
 transcription, so it holds no VRAM in between and works offline.

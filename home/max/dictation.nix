@@ -3,7 +3,7 @@
 # home-desktop runs it on the RTX 4070, framework on its Arc iGPU — local on
 # both, so the laptop doesn't need the desktop on or the tailnet up.
 #
-# Super+Z starts recording (a beep), Super+Z again stops it: the speech is
+# Super+Z starts recording, Super+Z again stops it: the speech is
 # transcribed and typed into the focused window with wtype (clipboard if that
 # fails). Super+Shift+Z throws a recording away. Binds in
 # config/hypr/hyprland.lua; on a host without this they do nothing.
@@ -42,7 +42,10 @@ let
     audio = {
       device = "default"; # ALSA name; PipeWire's default source
       max_duration_secs = 120;
-      feedback.enabled = true;
+      # No beeps: with feedback on, the daemon holds a playback stream open
+      # for good, so the speaker sink never idles (PipeWire ~8% CPU, the
+      # audio codec never suspends).
+      feedback.enabled = false;
     };
     whisper = {
       model = "${model}";

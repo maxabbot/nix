@@ -163,6 +163,11 @@ in
       pulse.enable = true;
       jack.enable = true;
       wireplumber.enable = true;
+      # No X11 bell module: when Xwayland goes away (greeter → session
+      # handoff, logout) its IO-error handler segfaults PipeWire 1.6
+      # (loop_destroy_source from x11_io_error_exit_handler) — hit the
+      # greeter's PipeWire on every login. Nothing here wants XBell sounds.
+      extraConfig.pipewire."10-no-x11-bell"."context.properties"."module.x11.bell" = false;
     };
     pulseaudio.enable = false;
     # ── Location (DMS weather) ─────────────────────────────────────────────────
