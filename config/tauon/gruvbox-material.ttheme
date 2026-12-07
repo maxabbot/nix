@@ -41,19 +41,19 @@
 
 #-Bottom panel------
 
-@fg-hex@80  buttons off
+@grayBright-hex@  buttons off
 @fgBright-hex@  buttons over
 @yellow-hex@  buttons active
 
 @fg-hex@  playing time
 
 @yellow-hex@  seek bar
-@aqua-hex@  volume bar
+@yellow-hex@  volume bar
 @bg2-hex@  seek bg
 @bg2-hex@  volume bg
 @bg2-hex@  scroll bar
 
-@fg-hex@64  mode off
+@gray-hex@  mode off
 @fgBright-hex@  mode over
 @yellow-hex@  mode on
 
