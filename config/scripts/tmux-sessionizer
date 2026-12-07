@@ -1,43 +1,62 @@
 #!/usr/bin/env bash
 # tmux-sessionizer — fuzzy-jump to a project directory in a named tmux session.
-# Bind to <prefix>f in tmux, or CTRL-f in zsh.
+# Bound to <prefix>f in tmux and CTRL-f in zsh (modules/home/shell.nix).
 # Pass a path as $1 to skip the fuzzy picker.
+#
+# Candidates: zoxide's directories first (ranked by how often you cd there),
+# then every git repo under ~/Projects plus its first two levels of folders,
+# so a project shows up before you've ever visited it. Shown with ~ for $HOME.
+set -euo pipefail
 
-SEARCH_DIRS=(
-  "$HOME/Projects"
-  "$HOME/Work"
-  "$HOME/Code"
-  "$HOME/repos"
-  "$HOME"
-)
+candidates() {
+  {
+    zoxide query -l 2>/dev/null || true
+    echo /etc/nixos
+    find "$HOME/Projects" -mindepth 2 -maxdepth 5 \
+      \( -name node_modules -o -name .direnv \) -prune \
+      -o -name .git -prune -printf '%h\n' 2>/dev/null || true
+    find "$HOME/Projects" -mindepth 1 -maxdepth 2 -type d -not -name '.*' 2>/dev/null || true
+  } | awk -v home="$HOME" '
+      $0 == home || $0 ~ "^/(nix|tmp|proc|run)(/|$)" { next }
+      !seen[$0]++
+    ' | while IFS= read -r dir; do
+      if [[ -d $dir ]]; then printf '%s\n' "${dir/#"$HOME"/\~}"; fi
+    done
+}
 
 if [[ $# -eq 1 ]]; then
   selected=$1
 else
   selected=$(
-    find "${SEARCH_DIRS[@]}" \
-      -mindepth 1 -maxdepth 2 \
-      -type d \
-      \( -name '.git' -prune \) -o -type d -print \
-      2>/dev/null \
-    | fzf --prompt="  " \
-          --preview='eza -la --color=always --icons {} 2>/dev/null | head -20' \
-          --preview-window=right:40%:wrap
-  )
+    # shellcheck disable=SC2016 # expanded by fzf's preview shell, not here
+    candidates | fzf --prompt="  " --no-multi \
+      --preview='d={}; eza -la --color=always --icons "${d/#\~/$HOME}" 2>/dev/null | head -20' \
+      --preview-window=right:40%:wrap
+  ) || exit 0
+  selected="${selected/#\~/$HOME}"
 fi
 
 [[ -z "$selected" ]] && exit 0
 
-selected_name=$(basename "$selected" | tr '.' '_' | tr ' ' '_')
+selected_name=$(basename "$selected" | tr '.: ' '___')
+
+# Prefer the systemd-managed server (modules/home/shell.nix), so the session
+# outlives kitty and Hyprland; if that can't start, tmux spawns its own.
+tmux ls &>/dev/null || systemctl --user start tmux.service 2>/dev/null || true
 
 # has-session asks the server itself, so this also covers "no server yet".
 if ! tmux has-session -t "=$selected_name" 2>/dev/null; then
   tmux new-session -ds "$selected_name" -c "$selected"
 fi
 
-# Switch to it (works from inside or outside tmux)
 if [[ -n "${TMUX:-}" ]]; then
   tmux switch-client -t "=$selected_name"
 else
-  tmux attach-session -t "=$selected_name"
+  # Let tmux's C-v binding have Ctrl+V while attached (see the tmux() wrapper
+  # in shell.nix and the kitty maps in apps.nix).
+  [[ -n "${KITTY_WINDOW_ID:-}" ]] && printf '\e]1337;SetUserVar=in_tmux=MQ==\a'
+  rc=0
+  tmux attach-session -t "=$selected_name" || rc=$?
+  [[ -n "${KITTY_WINDOW_ID:-}" ]] && printf '\e]1337;SetUserVar=in_tmux\a'
+  exit "$rc"
 fi

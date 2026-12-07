@@ -117,10 +117,13 @@ in
       # `in_claude` user var is set (the `claude` wrapper in shell.nix sets it for
       # the duration of the run). `no_op` compiles to an empty definition, which
       # kitty reports as unconsumed, so the key reaches the program instead.
-      # Order matters: the conditional map must come second.
+      # in_tmux (set by the tmux() wrapper and tmux-sessionizer) hands the key
+      # to tmux the same way; its C-v binding then picks per pane (shell.nix).
+      # Order matters: the conditional maps must come after the plain one.
       extraConfig = ''
         map ctrl+v paste_from_clipboard
         map --when-focus-on=var:in_claude ctrl+v no_op
+        map --when-focus-on=var:in_tmux ctrl+v no_op
       '';
     };
 

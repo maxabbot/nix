@@ -179,6 +179,19 @@ in
           # CTRL-f — tmux-sessionizer
           bindkey -s '^f' 'tmux-sessionizer\n'
 
+          # Tells kitty that tmux is attached, so its Ctrl+V map steps aside and
+          # tmux's C-v binding (tmux extraConfig below) chooses between Claude's
+          # image paste and a text paste. tmux-sessionizer does the same around
+          # its attach. The OSC is explained at the claude() wrapper.
+          tmux() {
+            local rc
+            [[ -n ''${KITTY_WINDOW_ID-} && -z ''${TMUX-} ]] && printf '\e]1337;SetUserVar=in_tmux=MQ==\a'
+            command tmux "$@"
+            rc=$?
+            [[ -n ''${KITTY_WINDOW_ID-} && -z ''${TMUX-} ]] && printf '\e]1337;SetUserVar=in_tmux\a'
+            return $rc
+          }
+
           # PATH additions (~/.local/bin, cargo, go) are home.sessionPath in
           # home/max/cli.nix.
 
@@ -301,13 +314,16 @@ in
           # any byte reaches the pty. apps.nix therefore carries a conditional map that
           # steps aside while the `in_claude` kitty user var is set; this wrapper owns
           # the var's lifetime. OSC 1337 SetUserVar takes a base64 value (MQ== is "1");
-          # the same sequence with no `=value` unsets it.
+          # the same sequence with no `=value` unsets it. Skipped inside tmux:
+          # tmux swallows the OSC, and a window-wide var would outlive a switch
+          # to another tmux window anyway — there in_tmux and tmux's per-pane
+          # C-v binding do the job.
           claude() {
             local rc
-            [[ -n ''${KITTY_WINDOW_ID-} ]] && printf '\e]1337;SetUserVar=in_claude=MQ==\a'
+            [[ -n ''${KITTY_WINDOW_ID-} && -z ''${TMUX-} ]] && printf '\e]1337;SetUserVar=in_claude=MQ==\a'
             command claude "$@"
             rc=$?
-            [[ -n ''${KITTY_WINDOW_ID-} ]] && printf '\e]1337;SetUserVar=in_claude\a'
+            [[ -n ''${KITTY_WINDOW_ID-} && -z ''${TMUX-} ]] && printf '\e]1337;SetUserVar=in_claude\a'
             return $rc
           }
 
@@ -533,6 +549,19 @@ in
         bind -r K resize-pane -U 5
         bind -r L resize-pane -R 5
 
+        # The server is a systemd user service (below), started with the
+        # session; these reach panes created after a later attach, so a
+        # re-login's new Wayland/Hyprland values follow.
+        set -ga update-environment " WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE"
+
+        # Ctrl+V — kitty steps aside while tmux is attached (the in_tmux user
+        # var, see apps.nix), so the key arrives here. A pane running Claude
+        # Code gets the raw key for its clipboard image paste; any other pane
+        # gets the Wayland clipboard's text, bracketed if the program asked.
+        bind -n C-v if -F "#{m:*claude*,#{pane_current_command}}" \
+          "send-keys C-v" \
+          "run 'wl-paste -n -t text | tmux load-buffer -b wl-clip -' ; paste-buffer -p -d -b wl-clip"
+
         # Sessionizer — in a popup: run-shell has no TTY, so fzf can't start
         bind   f display-popup -E "tmux-sessionizer"
         bind C-f display-popup -E "tmux-sessionizer"
@@ -571,4 +600,32 @@ in
       '';
     };
   };
+
+  # The tmux server as a user service, so sessions (and the claude runs in
+  # them) outlive kitty and a crashed or restarted Hyprland: a server spawned
+  # by the first `tmux` lives in kitty's app scope and dies with it. Started
+  # with the graphical session (for WAYLAND_DISPLAY etc.) but not PartOf it,
+  # so stopping the session doesn't stop it. Forking, so `systemctl start`
+  # returns once the socket is up; exit-empty off keeps an empty server
+  # alive. keep-old: a nixup that changes this unit leaves the running server
+  # and its sessions alone. If a kitty-spawned server already holds the
+  # socket, the start fails harmlessly and clients use that one until it ends.
+  systemd.user.services.tmux =
+    let
+      tmux = "${config.programs.tmux.package}/bin/tmux";
+    in
+    {
+      Unit = {
+        Description = "tmux server";
+        After = [ "graphical-session.target" ];
+        X-SwitchMethod = "keep-old";
+      };
+      Service = {
+        Type = "forking";
+        Environment = [ "TMUX_TMPDIR=%t" ];
+        ExecStart = "${tmux} start-server \\; set -g exit-empty off";
+        ExecStop = "${tmux} kill-server";
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
 }
