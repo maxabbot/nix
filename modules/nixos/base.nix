@@ -108,8 +108,13 @@ in
     };
 
     # ── Security / auth ────────────────────────────────────────────────────────
-    security.polkit.enable = true;
-    security.rtkit.enable = true; # required by PipeWire real-time scheduling
+    security = {
+      polkit.enable = true;
+      rtkit.enable = true; # required by PipeWire real-time scheduling
+      # An asterisk per keystroke at sudo's password prompt (shows the length
+      # to anyone watching; passwd/mkpasswd have no equivalent).
+      sudo.extraConfig = "Defaults pwfeedback";
+    };
 
     programs = {
       gnupg.agent = {
