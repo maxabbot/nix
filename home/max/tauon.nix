@@ -33,6 +33,13 @@ let
     font-main-condensed-bold = "${font} Bold";
     # Tiled under Hyprland — a maximise button does nothing useful
     hide-maximize-button = true;
+    # Tauon never watches folders: a folder playlist only picks up new files
+    # on Menu → "Reload All Folders" (or a tab's "Rescan Folder"). With these
+    # set, that same reload also imports any new .m3u8 under the library —
+    # imported playlist files auto-import, so they re-read themselves when the
+    # file changes (checked at startup and on switching to the tab).
+    playlist_folder_path = "${config.home.homeDirectory}/SyncDrive/Music";
+    autoscan_playlist_folder = true;
   };
 
   # tauon.conf lines are `key = value`, strings quoted, bools bare.
