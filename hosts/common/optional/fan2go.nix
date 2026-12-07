@@ -77,11 +77,15 @@ let
   configFile = pkgs.writeText "fan2go.yaml" ''
     dbPath: /var/lib/fan2go/fan2go.db
 
-    # ── Smoothing (the whole point) ─────────────────────────────────────────
-    # Average the CPU temperature over the last 60 samples (60 × 1s = 60s) so
-    # short bursts don't move the fans; only sustained heat does.
+    # ── Smoothing ───────────────────────────────────────────────────────────
+    # Average the CPU temperature over the last 20 samples (20 × 1s = 20s) so
+    # a few seconds of burst don't move the fans. Most burst filtering comes
+    # from the core-average sensor and the curve's flat floor below 60°C
+    # (desktop use reads 40-46°C while the package spikes to 68°C), and
+    # fan2go's PID control already rate-limits PWM changes. A 60s window only
+    # delayed the ramp: ~30s of 100°C package before the fans moved (2026-12-07).
     tempSensorPollingRate: 1s
-    tempRollingWindowSize: 60
+    tempRollingWindowSize: 20
     rpmPollingRate: 1s
     rpmRollingWindowSize: 10
 
@@ -121,18 +125,19 @@ let
         curve: case_curve
 
     curves:
-      # Radiator: ~685 RPM (measured silent) through a sustained 60°C, ~1000 RPM
-      # (still below the room) by 70°C, full by 82°C. A full-load test held the
-      # package at 81°C with these fans near their 1750 RPM max, so the top end
-      # stays where it was.
+      # Radiator: ~685 RPM (measured silent) through a sustained 60°C, full by
+      # 77°C. Under all-core load the core average reads ~15°C below the
+      # package, so the old top end (full at 82°C) left the fans at ~53% with
+      # the package at 94°C and thermal-throttling (2026-12-07). A full-load
+      # test with these fans near their 1750 RPM max held the package at 81°C.
       - id: radiator_curve
         linear:
           sensor: cpu_avg
           steps:
             - 60: 15%
-            - 70: 40%
-            - 78: 70%
-            - 82: 100%
+            - 68: 40%
+            - 73: 75%
+            - 77: 100%
       # Case fans: off until warm, spin up under sustained load.
       - id: case_curve
         linear:

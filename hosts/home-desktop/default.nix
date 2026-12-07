@@ -123,6 +123,26 @@
     '';
   };
 
+  # ── CPU long-term power limit (PL1) ──────────────────────────────────────────
+  # The BIOS runs the i7-13700K at PL1 = PL2 = 253 W, more than the MasterLiquid
+  # 360L Core can shed. A 4-min all-core stress-ng (2026-12-07) pinned the
+  # package at 100°C and throttled throughout, even with every fan at full. So
+  # PL1 drops to 190 W (PL2 stays at 253 W for short bursts), costing roughly
+  # 5-8% sustained multi-core. Rewritten after resume in case firmware restores
+  # its own value. Fan curves: hosts/common/optional/fan2go.nix.
+  systemd.services.cpu-power-limit = {
+    description = "Set the CPU package's long-term RAPL power limit";
+    wantedBy = [
+      "multi-user.target"
+      "post-resume.target"
+    ];
+    after = [ "post-resume.target" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      echo 190000000 > /sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw
+    '';
+  };
+
   # ── Secrets admin ────────────────────────────────────────────────────────────
   # This is the only host holding the admin age key (~/.config/sops/age/keys.txt),
   # so it is the only one that needs the tools: `sops secrets/*.yaml` here and in
