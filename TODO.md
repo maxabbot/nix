@@ -77,7 +77,7 @@ home-desktop only:
   - [x] framework dock/undock (OK 2026-12-02): both externals light up (`dock-kick.sh` / `tv-fit.sh` now use `lib.sh`), and a newly connected screen gets a wallpaper (`wallpaper-fill.sh`)
   - [ ] home-desktop: next `restic-check` / `restic-prune` run still pings healthchecks.io (scripts now from `restic-common.nix`)
 - [ ] **Local AI first switch on home-desktop** — Ollama, ComfyUI, opencode (2026-12-02). The first switch needs the CUDA cache passed by hand, then the checks: [`docs/guides/local-ai.md`](docs/guides/local-ai.md). Fill in measured speeds there
-- [ ] **C14: drop the DMS legacy-dir migration** — on home-desktop, check `~/.config/DankMaterialShell` and `~/.local/state/DankMaterialShell` are symlinks to `dms`; if so, delete `dmsLegacyDirsMove` (and `dmsLegacyDirsLink` unless something still uses the old path) from `modules/home/wm/dms.nix`
+- [x] **C14: drop the DMS legacy-dir migration** (done 2026-12-07) — on home-desktop, check `~/.config/DankMaterialShell` and `~/.local/state/DankMaterialShell` are symlinks to `dms`; if so, delete `dmsLegacyDirsMove` (and `dmsLegacyDirsLink` unless something still uses the old path) from `modules/home/wm/dms.nix`
 - [x] **B2 Object Lock (AUDIT.md S11)** — tested and on for both buckets 2026-12-02 (Compliance, 30 days)
 - [x] **Delete the Object Lock scratch bucket and its key** — done 2026-12-03 (emptied version by version first; B2 won't delete a bucket with hidden versions left)
 - [ ] **WinBoat back to stable** once a nixpkgs release ships it on a supported Electron (moved to unstable 2026-11-27: 26.05's build bundled EOL Electron). Discord (nixcord, `home/max/discord.nix`) and Obsidian (upstream AppImage) no longer come from nixpkgs

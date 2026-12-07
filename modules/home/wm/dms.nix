@@ -530,44 +530,7 @@ in
     # DMS plugins: one store symlink per plugin directory — see dms-plugins.nix.
     // dmsPlugins.configFiles;
 
-    # ── 2.0's directory rename ───────────────────────────────────────────────
-    # DMS 2.0 moved its config/state/cache/data dirs from DankMaterialShell/
-    # to dms/, migrating on its first start (rename, then a symlink at the old
-    # path). That can't be left to it here: this activation writes into the
-    # new dirs first (plugin links, gruvbox-material.json, the settings.json
-    # merge below), and DMS's merge of two populated dirs leaves every
-    # conflicting file behind in the old one — settings.json included.
-    #
-    # So move them here, before any link is checked or written, the way DMS
-    # would. The moved tree's Home Manager links belong to the old generation
-    # and are dropped (the new one relinks what's still declared). The old
-    # path must not be a symlink while HM cleans the old generation: its
-    # `rmdir -p` of emptied parents would hit it and fail the activation. So
-    # the compat symlink DMS leaves for older plugins is only (re)made once
-    # the new generation is linked. Drop all this once no machine has a
-    # DankMaterialShell dir left.
     home.activation = {
-      dmsLegacyDirsMove = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-        for base in "${config.xdg.configHome}" "${config.xdg.stateHome}" \
-                    "${config.xdg.cacheHome}" "${config.xdg.dataHome}"; do
-          old="$base/DankMaterialShell" new="$base/dms"
-          if [[ -L "$old" ]]; then
-            run rm "$old"
-          elif [[ -d "$old" && ! -e "$new" ]]; then
-            run mv "$old" "$new"
-            run find "$new" -type l -lname '*-home-manager-files/*' -delete
-          fi
-        done
-      '';
-      dmsLegacyDirsLink = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        for base in "${config.xdg.configHome}" "${config.xdg.stateHome}" \
-                    "${config.xdg.cacheHome}" "${config.xdg.dataHome}"; do
-          if [[ -d "$base/dms" && ! -e "$base/DankMaterialShell" && ! -L "$base/DankMaterialShell" ]]; then
-            run ln -s dms "$base/DankMaterialShell"
-          fi
-        done
-      '';
-
       # Pointing DMS AT its scheme and layout has to be done differently:
       # settings.json is owned and rewritten by the shell itself, so it can't be a
       # store symlink (it would lose every setting it saves). Merge in only the
