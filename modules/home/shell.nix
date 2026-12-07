@@ -608,8 +608,15 @@ in
   # so stopping the session doesn't stop it. Forking, so `systemctl start`
   # returns once the socket is up; exit-empty off keeps an empty server
   # alive. keep-old: a nixup that changes this unit leaves the running server
-  # and its sessions alone. If a kitty-spawned server already holds the
-  # socket, the start fails harmlessly and clients use that one until it ends.
+  # and its sessions alone.
+  #
+  # Never touch a server that isn't ours. If one already holds the socket (a
+  # kitty-spawned one), `start-server` just talks to it and exits, systemd
+  # finds nothing running and stops the unit — and an ExecStop of
+  # `tmux kill-server` then killed that foreign server and every session in
+  # it (2026-12-08). So: ExecCondition skips the start while any server
+  # answers (`tmux ls` exits 0 even with no sessions), and there is no
+  # ExecStop — stopping the unit kills only its own cgroup's server.
   systemd.user.services.tmux =
     let
       tmux = "${config.programs.tmux.package}/bin/tmux";
@@ -623,8 +630,8 @@ in
       Service = {
         Type = "forking";
         Environment = [ "TMUX_TMPDIR=%t" ];
+        ExecCondition = "${pkgs.runtimeShell} -c '! ${tmux} ls >/dev/null 2>&1'";
         ExecStart = "${tmux} start-server \\; set -g exit-empty off";
-        ExecStop = "${tmux} kill-server";
       };
       Install.WantedBy = [ "graphical-session.target" ];
     };

@@ -85,7 +85,7 @@ home-desktop only:
 ## Future improvements
 
 - [x] **Secrets management** — sops-nix (2026-09-28); key install done; password rotation still pending on home-desktop, see Secrets above
-- [ ] **Commit signing** — SSH signing in `home/max/git.nix` (2026-12-01). Live on framework (personal key on maxabbot, work key on maxp42). Still to do: home-desktop — `nixup`, then add its `~/.ssh/git-signing.pub` to maxabbot as a *Signing Key*
+- [x] **Commit signing** — SSH signing in `home/max/git.nix` (2026-12-01). Live on both hosts: framework (personal key on maxabbot, work key on maxp42) and home-desktop (its `git-signing.pub` on maxabbot; its commits show Verified on GitHub, checked 2026-12-08)
 - [x] **Backups** — `restic` → Backblaze B2 (home-desktop + framework), live 2026-11-26
 - [x] **Pin Stylix** — on `release-26.05` (2026-11-30); master's new Noctalia target broke eval on HM 26.05. Release-check overrides and the kmscon/regreet `disabledModules` workaround removed
 - [x] **Decide what `plymouth.nix` is for** — imported on both hosts, with its own script theme (`config/plymouth/`; Stylix's plymouth target is off) instead of the adi1090x "spin" theme.
