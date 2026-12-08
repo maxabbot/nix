@@ -10,7 +10,7 @@ Gruvbox Material Dark · @host@
 |---|---|
 | **Apps** | |
 | Super + Return | Terminal (kitty) |
-| Super + E | Files (thunar) |
+| Super + E | Files (luciole) |
 | Super + B | Browser (firefox) |
 | Super + D | Launcher |
 | Super + Shift + C | Cava visualiser (workspace 4) |

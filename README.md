@@ -29,7 +29,7 @@ modules/
     shell.nix                    #   Zsh, Starship, fzf, zoxide, atuin, tmux
     editor.nix                   #   Zed (primary) + VSCode (backup)
     apps.nix                     #   Kitty, btop, mpv, Zathura
-    theme.nix                    #   Dark-mode prefs, Thunar translucency, MIME defaults (Stylix owns the rest, icons included)
+    theme.nix                    #   Dark-mode prefs, MIME defaults (Stylix owns the rest, icons included)
     firefox.nix                  #   Firefox, the browser: extensions, Gruvbox userChrome
     thunderbird.nix              #   Thunderbird, Gruvbox userChrome
     wm/hyprland.nix              #   Hyprland (compositor-gated)

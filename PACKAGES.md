@@ -42,7 +42,7 @@ Key aliases: `nixup` (rebuild), `gcclean` (garbage collect), `d`/`p` (podman), `
 - **DMS lock** — lockscreen (DankMaterialShell's own, via `loginctl lock-session`); triggered on idle (5 min), suspend and Super+L
 - **hypridle** — idle daemon; locks at 5 min, suspends at 15 min
 - **DMS Night Mode** — night light; lat/long from the system `location` in `base.nix` (Christchurch, shared with Clight), 6500K day → 3500K night
-- **Thunar** — file manager (`Super+E`); archive plugin, thumbnail support via tumbler
+- **Luciole** — file manager (`Super+E`), from its own flake input (`home/max/luciole.nix`); browses archives itself, File Roller opens them from elsewhere
 - **Yazi** — terminal file manager
 - **Syncthing** — file sync daemon; web UI at `localhost:8384`
 

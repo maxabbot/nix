@@ -1,7 +1,8 @@
-# Luciole — Noctalia's native Wayland file manager, on trial alongside Thunar.
-# Thunar stays the default (Super+E, inode/directory in modules/home/theme.nix);
-# start Luciole from the launcher. If it sticks, move those two over and drop
-# Thunar's bits (productivity.nix, theme.nix, apps.nix).
+# Luciole — Noctalia's native Wayland file manager, the default file manager:
+# Super+E (hyprland.lua), inode/directory (modules/home/theme.nix) and
+# "Show in folder" (its org.freedesktop.FileManager1 D-Bus service, shipped in
+# the package). It browses archives itself; File Roller stays the default for
+# archives opened from elsewhere. "Open Terminal Here" uses $TERMINAL.
 #
 # Package and HM module come from the `luciole` flake input, pinned to a
 # release tag; its binary cache is hosts/common/optional/luciole.nix.
@@ -21,21 +22,6 @@
 let
   gui = config.custom.hm.compositor != "none";
   palette = import ../../config/stylix/palette.nix;
-
-  # Upstream's package registers org.freedesktop.FileManager1 ("Show in
-  # folder"), and the per-user profile comes before the system one in the
-  # D-Bus search path, so it would take that over from Thunar. Hidden while
-  # Luciole is on trial; drop this wrapper when it becomes the default. A
-  # wrapper rather than an override keeps the cached build. rm without -f, so
-  # a renamed file fails the build instead of slipping through.
-  upstream = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  luciole = pkgs.symlinkJoin {
-    inherit (upstream) pname version meta;
-    paths = [ upstream ];
-    postBuild = ''
-      rm $out/share/dbus-1/services/dev.noctalia.luciole.FileManager1.service
-    '';
-  };
 
   colors = with palette; {
     primary = yellow;
@@ -77,13 +63,11 @@ in
   config = lib.mkIf gui {
     programs.luciole = {
       enable = true;
-      package = luciole;
       settings = {
         schema_version = 1;
         browser = {
-          # Thunar's details view.
           view_mode = "list";
-          # Translucent like Thunar and kitty; Hyprland blurs behind it.
+          # Translucent like kitty; Hyprland blurs behind it.
           background_opacity = 0.75;
           color_scheme = "auto";
         };

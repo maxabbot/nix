@@ -80,9 +80,6 @@ in
       withUWSM = true;
       xwayland.enable = true;
     };
-    # Thunar keeps its preferences (view mode, etc.) in xfconf. Without the
-    # daemon nothing persists, and HM's xfconf.settings has nowhere to write.
-    xfconf.enable = true;
   };
 
   # ── KDE Connect and Syncthing ports ──────────────────────────────────────────
@@ -267,8 +264,8 @@ in
     # ── Flatpak ─────────────────────────────────────────────────────────────────
     flatpak.enable = true;
     # ── Misc services ───────────────────────────────────────────────────────────
+    # Trash, removable media and remote locations for Luciole (home/max/luciole.nix).
     gvfs.enable = true;
-    tumbler.enable = true;
   };
 
   sops.secrets = lib.mkIf hasIdentity (
@@ -309,8 +306,7 @@ in
     pulseaudio
     easyeffects # PipeWire EQ / effects
     hypridle
-    thunar
-    thunar-archive-plugin
+    # Archives opened from outside the file manager (Luciole browses them itself).
     file-roller
     rnote
     # mpv + zathura come from Home Manager (programs.mpv / programs.zathura)

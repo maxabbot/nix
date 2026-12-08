@@ -1,7 +1,6 @@
 # modules/home/apps.nix — terminal, media viewers and misc app config.
-# GUI apps (kitty, mpv, zathura; Thunar's terminal helper) are gated on a
-# compositor being configured; CLI tools (btop, fastfetch, tmux-sessionizer)
-# apply everywhere. Thunar itself is installed in productivity.nix.
+# GUI apps (kitty, mpv, zathura) are gated on a compositor being configured;
+# CLI tools (btop, fastfetch, tmux-sessionizer) apply everywhere.
 {
   lib,
   config,
@@ -262,11 +261,6 @@ in
   xdg.configFile = {
     # ── Fastfetch system info ───────────────────────────────────────────────────
     "fastfetch/config.jsonc".source = ../../config/fastfetch/config.jsonc;
-    # ── Thunar "Open Terminal Here" ─────────────────────────────────────────────
-    # Thunar runs `exo-open --launch TerminalEmulator`. Without xfce4-settings'
-    # xfce4-mime-helper, libexo reads this key as a desktop-file id and
-    # otherwise falls back to xfce4-terminal.desktop, which isn't installed.
-    "xfce4/helpers.rc" = lib.mkIf gui { text = "TerminalEmulator=kitty\n"; };
   };
 
   # ── Misc packages ─────────────────────────────────────────────────────────────

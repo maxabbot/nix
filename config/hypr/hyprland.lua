@@ -426,7 +426,7 @@ end
 
 -- Apps
 hl.bind(mainMod .. " + Return",     hl.dsp.exec_cmd(app(apps.terminal)),              { description = "Terminal" })
-hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(app("thunar")),                   { description = "Files" })
+hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(app("luciole")),                  { description = "Files" })
 hl.bind(mainMod .. " + B",          hl.dsp.exec_cmd(app(apps.browser)),               { description = "Browser" })
 -- DMS launcher: apps, file search, nix run, window switcher
 hl.bind(mainMod .. " + D",          hl.dsp.exec_cmd("dms ipc launcher toggle"),       { description = "Launcher" })
