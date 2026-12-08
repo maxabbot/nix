@@ -1,4 +1,5 @@
-# Kando — pie-menu app launcher (Super+A, bound in config/hypr/hyprland.lua).
+# Kando — pie menus: apps on Super+A, lock/suspend/reboot/logout on
+# Super+Shift+A (both bound in config/hypr/hyprland.lua).
 #
 # Runs as a user service so the menu opens instantly; a Hyprland bind calls
 # its global shortcut (Kando can't grab keys itself on Hyprland), by the
@@ -23,13 +24,18 @@ let
   # Launch by desktop ID so PWAs etc. keep their .desktop Exec line, in a
   # scope under app.slice like hyprland.lua's app() — otherwise the app
   # lands in kando.service's cgroup and dies (or is OOM-killed) with it.
-  launch = id: {
+  launch =
+    id:
+    run "systemd-run --user --scope --quiet --collect --slice=app.slice -- ${lib.getExe' pkgs.gtk3 "gtk-launch"} ${id}";
+
+  run = command: {
     type = "command";
     data = {
-      command = "systemd-run --user --scope --quiet --collect --slice=app.slice -- ${lib.getExe' pkgs.gtk3 "gtk-launch"} ${id}";
+      inherit command;
       detached = true;
       isolated = false;
-      # Run after the overlay closes, so the new window takes focus.
+      # Run after the overlay closes, so the new window takes focus (and the
+      # lock screen isn't drawn under a still-open menu).
       delayed = true;
     };
   };
@@ -54,6 +60,10 @@ let
   app =
     angle: name: icon: id:
     item angle name icon (launch id);
+  # A command item with a Material Symbols icon (no app icon to borrow).
+  action =
+    angle: name: icon: command:
+    item angle name icon (run command) // { iconTheme = "material-symbols-rounded"; };
   # Submenu icons come from Kando's bundled Material Symbols.
   submenu =
     angle: name: icon: children:
@@ -86,7 +96,7 @@ let
             (submenu 180 "More" "more_horiz" [
               (app 270 "Spotify" "spotify-client" "spotify")
               (app 180 "Steam" "steam" "steam")
-              (app 90 "Firefox" "firefox" "firefox")
+              (app 90 "Luciole" "dev.noctalia.luciole" "dev.noctalia.luciole")
             ])
             # Opens leftward: back-link is right.
             (submenu 270 "Work" "work" [
@@ -97,11 +107,50 @@ let
           ];
         };
       }
+      # Super+Shift+A. Same commands as hyprland.lua's Super+L / Super+Shift+L;
+      # the session runs under UWSM, so logout is `uwsm stop`. No confirmation,
+      # like the binds — Super+Shift+E (DMS's power menu) is the careful route.
+      {
+        shortcutID = "system";
+        shortcut = "";
+        centered = true;
+        anchored = false;
+        hoverMode = false;
+        tags = [ ];
+        root = {
+          type = "submenu";
+          name = "System";
+          icon = "power_settings_new";
+          iconTheme = "material-symbols-rounded";
+          children = [
+            (action 0 "Lock" "lock" "loginctl lock-session")
+            (action 90 "Suspend" "bedtime" "systemctl suspend")
+            (action 180 "Reboot" "restart_alt" "systemctl reboot")
+            (action 270 "Log out" "logout" "uwsm stop")
+          ];
+        };
+      }
     ];
   };
 
+  palette = import ../../config/stylix/palette.nix;
+
   settings = {
     version = pkgs.kando.version;
+    # Bundled "default" theme, recoloured from the palette: Kando exposes a
+    # theme's `colors` as CSS variables and takes per-theme overrides here
+    # (dark-mode variants stay off, so only menuThemeColors applies).
+    menuTheme = "default";
+    menuThemeColors.default = with palette; {
+      "background-color" = bg0;
+      "text-color" = fg;
+      "border-color" = bg3;
+      # Selected-row tint, as in DMS; also the active connector.
+      "hover-color" = accentBg;
+      # Selection wedges: yellow under the hovered side, a dim veil elsewhere.
+      "wedge-highlight-color" = "${yellow}33";
+      "wedge-color" = "${bg0Hard}66";
+    };
     ignoreWriteProtectedConfigFiles = true;
     showIntroductionDialog = false;
     # Updates come from nixpkgs, not Kando's own check.

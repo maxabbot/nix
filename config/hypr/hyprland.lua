@@ -430,8 +430,9 @@ hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(app("luciole")),            
 hl.bind(mainMod .. " + B",          hl.dsp.exec_cmd(app(apps.browser)),               { description = "Browser" })
 -- DMS launcher: apps, file search, nix run, window switcher
 hl.bind(mainMod .. " + D",          hl.dsp.exec_cmd("dms ipc launcher toggle"),       { description = "Launcher" })
--- Kando's global shortcut: "apps" is the menu's shortcutID in home/max/kando.nix.
+-- Kando's global shortcuts: "apps" / "system" are the menus' shortcutIDs in home/max/kando.nix.
 hl.bind(mainMod .. " + A",          hl.dsp.global("menu.kando.Kando:apps"),          { description = "App wheel (Kando)" })
+hl.bind(mainMod .. " + SHIFT + A",  hl.dsp.global("menu.kando.Kando:system"),        { description = "System wheel (Kando)" })
 -- cava audio visualiser — opens on workspace 4 without stealing focus
 hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("[workspace 4 silent] " .. app("kitty --class cava -e cava")), { description = "Cava visualiser" })
 
