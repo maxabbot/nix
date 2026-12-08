@@ -237,7 +237,7 @@ in
     zathura = lib.mkIf gui {
       enable = true;
       options = {
-        recolor = true;
+        recolor = false;
         sandbox = "none";
         statusbar-home-tilde = true;
         zoom-min = 10;
