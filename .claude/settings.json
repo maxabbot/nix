@@ -83,7 +83,18 @@
       "Bash(efibootmgr)",
       "Bash(qs --version)",
       "Bash(timedatectl status *)",
-      "Read(//run/user/1000/**)"
+      "Read(//run/user/1000/**)",
+      "Bash(gh api *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git fetch *)",
+      "Bash(git stash *)",
+      "Bash(git switch *)",
+      "Bash(git check-ignore *)",
+      "Bash(nix build *)",
+      "Bash(nix fmt *)",
+      "Bash(nix develop *)",
+      "Bash(nix store *)"
     ]
   },
   "hooks": {
