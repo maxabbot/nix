@@ -1,0 +1,18 @@
+# Noctalia's binary cache, for Luciole (home/max/luciole.nix). The flake input
+# doesn't follow our nixpkgs, so the cached build matches; without the cache
+# it compiles Luciole plus its own gdk-pixbuf and librsvg.
+#
+# nix.settings only reach nix-daemon after a switch, so the first switch with
+# this file would compile it all. Prebuild once as root with the cache passed
+# by hand, then switch:
+#   sudo nix build --no-link \
+#     /etc/nixos#nixosConfigurations.$(hostname).config.system.build.toplevel \
+#     --option extra-substituters https://noctalia.cachix.org \
+#     --option extra-trusted-public-keys noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+#   nixup
+_: {
+  nix.settings = {
+    substituters = [ "https://noctalia.cachix.org" ];
+    trusted-public-keys = [ "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=" ];
+  };
+}

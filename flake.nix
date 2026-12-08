@@ -88,6 +88,12 @@
       };
     };
 
+    # Luciole (home/max/luciole.nix), Noctalia's Wayland file manager, on
+    # trial next to Thunar. Pinned to a release tag; no nixpkgs follows, so
+    # noctalia.cachix.org (hosts/common/optional/luciole.nix) has the build.
+    # Bump by editing the tag.
+    luciole.url = "github:noctalia-dev/luciole/v1.0.0";
+
     # DMS plugin registry — only its nix/default.nix package set is used
     # (pinned revs + hashes per plugin; see modules/home/wm/dms-plugins.nix).
     # flake = false so its own nixpkgs input isn't pulled in.

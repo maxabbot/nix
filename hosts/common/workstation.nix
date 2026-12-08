@@ -17,6 +17,7 @@ _: {
     ./optional/streaming-tools.nix
     ./optional/google-chrome.nix
     ./optional/comms.nix
+    ./optional/luciole.nix
     ./optional/pwas.nix
     ./optional/stylix.nix
     ./optional/gaming.nix

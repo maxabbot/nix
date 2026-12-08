@@ -25,6 +25,7 @@
     ./desktop.nix
     ./kando.nix
     ./lan-mouse.nix
+    ./luciole.nix
     ./mixxx.nix
     ./packages.nix
     ./spicetify.nix
