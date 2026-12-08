@@ -55,6 +55,9 @@ in
           # Profile-installed extensions are "sideloaded", which Firefox
           # disables until approved one by one. Trust the Nix-installed ones.
           "extensions.autoDisableScopes" = 0;
+          # Open/Save dialogs through the desktop portal, i.e. Luciole's
+          # picker (hosts/common/optional/luciole.nix), not GTK's own.
+          "widget.use-xdg-desktop-portal.file-picker" = 1;
 
           # ── Locale ─────────────────────────────────────────────────────
           # No en-NZ UI locale exists; en-GB is the closest. Sites get en-NZ

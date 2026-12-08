@@ -43,7 +43,7 @@ custom.base.{enable, username, timezone, powerManagement, firewall, hashedPasswo
 | `streaming-tools.nix` | Shotcut, LosslessCut, gpu-screen-recorder |
 | `google-chrome.nix` | Google Chrome |
 | `pwas.nix` | Declarative "installed" web apps (Teams, Google Chat, WhatsApp, Outlook, OneDrive, Immich and AI Chat — tailnet-only) via Chrome `--app` mode — `.desktop` entries generated with `makeDesktopItem`, edit the `apps` list here to add/remove. `icon` is required: a Papirus name, or a store path for apps Papirus lacks (Immich and AI Chat use pinned upstream logos) |
-| `luciole.nix` | Noctalia's binary cache (`noctalia.cachix.org`) for Luciole, the file manager (both hosts; the app itself is `home/max/luciole.nix`). First switch needs the cache passed by hand — command in the file header |
+| `luciole.nix` | Noctalia's binary cache (`noctalia.cachix.org`) for Luciole, the file manager (both hosts; the app itself is `home/max/luciole.nix`), and Luciole as the portal's FileChooser (GTK fallback; restates hyprland's `default`, since `/etc/xdg`'s `hyprland-portals.conf` replaces the package's). Firefox uses the portal picker (`modules/home/firefox.nix`). First switch needs the cache passed by hand — command in the file header |
 | `comms.nix` | Zoom (Discord is per-user, in `home/max/discord.nix`) |
 | `nvidia.nix` | NVIDIA driver (open, RTX 40-series) |
 | `cuda.nix` | CUDA / cuDNN stack |
