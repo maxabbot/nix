@@ -35,11 +35,17 @@
       # hidraw access for the Keychron Launcher WebHID configurator (Chrome
       # only). Vendor-wide, so any later Keychron board works too. Over
       # Bluetooth the device has no USB vendor attr; configure it wired.
+      # The second line opens the raw USB node (/dev/bus/usb/…) for WebUSB,
+      # as the NixOS wiki's Keychron M6 page does — kept for firmware
+      # updates, though settings work over hidraw alone. "This Brand Is
+      # Currently Not Supported" means the wrong origin: Launcher must be
+      # opened at launcher.keychron.com exactly (a trailing-dot host fails).
       (pkgs.writeTextFile {
         name = "keychron-udev-rules";
         destination = "/etc/udev/rules.d/59-keychron.rules";
         text = ''
           KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"
+          SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="3434", MODE="0660", TAG+="uaccess"
         '';
       })
     ];
