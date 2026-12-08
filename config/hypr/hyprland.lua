@@ -215,7 +215,11 @@ hl.config({
         disable_splash_rendering = true,
         mouse_move_enables_dpms  = true,
         key_press_enables_dpms   = true,
-        vrr                      = 2,
+        -- VRR only for fullscreen windows tagged game/video content (3), not
+        -- every fullscreen window (2): fullscreen Chrome only presents on
+        -- change, so the refresh swings and DP-3's VA panel flickers. Games
+        -- get the game tag from the gameClasses rule below.
+        vrr                      = 3,
         -- If the lock screen (DMS) dies, let its restart re-take the session
         -- lock instead of dropping to Hyprland's "lockscreen app died" failsafe.
         allow_session_lock_restore = true,
@@ -285,9 +289,10 @@ local gameClasses = {
     "TotalWarhammer3", -- native (Feral) build, not Proton
 }
 
--- Every game may tear (general.allow_tearing is on above).
+-- Every game may tear (general.allow_tearing is on above), and is tagged as
+-- game content so misc.vrr = 3 gives it VRR when fullscreen.
 for _, class in ipairs(gameClasses) do
-    hl.window_rule({ match = { class = class }, immediate = true })
+    hl.window_rule({ match = { class = class }, immediate = true, content = "game" })
 end
 
 -- A gamescope-wrapped session (`gamescope -- steam -bigpicture`, run by hand)
