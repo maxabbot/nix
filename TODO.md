@@ -81,6 +81,7 @@ home-desktop only:
 - [x] **C14: drop the DMS legacy-dir migration** (done 2026-12-07) — on home-desktop, check `~/.config/DankMaterialShell` and `~/.local/state/DankMaterialShell` are symlinks to `dms`; if so, delete `dmsLegacyDirsMove` (and `dmsLegacyDirsLink` unless something still uses the old path) from `modules/home/wm/dms.nix`
 - [x] **B2 Object Lock (AUDIT.md S11)** — tested and on for both buckets 2026-12-02 (Compliance, 30 days)
 - [x] **Delete the Object Lock scratch bucket and its key** — done 2026-12-03 (emptied version by version first; B2 won't delete a bucket with hidden versions left)
+- [ ] **home-desktop: delete `/etc/nixos/.claude/settings.local.json`** after `git pull` — its rules moved into the tracked `.claude/settings.json` (bffa6fc, 2026-12-09), and the old broad `git *` / `nix *` / `python3 *` / `curl *` allows there would still apply on top
 - [ ] **WinBoat back to stable** once a nixpkgs release ships it on a supported Electron (moved to unstable 2026-11-27: 26.05's build bundled EOL Electron). Discord (nixcord, `home/max/discord.nix`) and Obsidian (upstream AppImage) no longer come from nixpkgs
 
 ## Future improvements
