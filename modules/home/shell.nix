@@ -7,6 +7,9 @@
 }:
 let
   palette = import ../../config/stylix/palette.nix;
+  # tmux's session pill: red while the prefix (Ctrl+A) is armed, blue in copy
+  # mode, yellow otherwise — so you can see a pending prefix key.
+  tmuxPill = "#{?client_prefix,${palette.red},#{?pane_in_mode,${palette.blue},${palette.yellow}}}";
 in
 {
   programs = {
@@ -563,8 +566,8 @@ in
           "run 'wl-paste -n -t text | tmux load-buffer -b wl-clip -' ; paste-buffer -p -d -b wl-clip"
 
         # Sessionizer — in a popup: run-shell has no TTY, so fzf can't start
-        bind   f display-popup -E "tmux-sessionizer"
-        bind C-f display-popup -E "tmux-sessionizer"
+        bind   f display-popup -E -w 80% -h 75% -T " projects " "tmux-sessionizer"
+        bind C-f display-popup -E -w 80% -h 75% -T " projects " "tmux-sessionizer"
 
         # Reload config
         bind r source-file ${config.xdg.configHome}/tmux/tmux.conf \; display "Config reloaded"
@@ -582,7 +585,7 @@ in
         set -g status-right-length 150
 
         set -g status-left \
-          "#[fg=${palette.bg0},bg=${palette.yellow},bold] #S #[fg=${palette.yellow},bg=${palette.bg1},nobold]#[fg=${palette.fg},bg=${palette.bg1}] #{b:pane_current_path} #[fg=${palette.bg1},bg=default] "
+          "#[fg=${palette.bg0},bg=${tmuxPill},bold] #{?client_prefix,PREFIX ,}#{?pane_in_mode,COPY ,}#S #[fg=${tmuxPill},bg=${palette.bg1},nobold]#[fg=${palette.fg},bg=${palette.bg1}] #{b:pane_current_path} #[fg=${palette.bg1},bg=default] "
         set -g status-right \
           "#[fg=${palette.bg1},bg=default]#[fg=${palette.fg},bg=${palette.bg1}] %H:%M #[fg=${palette.bg2},bg=${palette.bg1}]#[fg=${palette.fg},bg=${palette.bg2}] %d %b #[fg=${palette.blue},bg=${palette.bg2}]#[fg=${palette.bg0},bg=${palette.blue},bold] #h "
 
@@ -597,6 +600,8 @@ in
         set -g message-style            "bg=${palette.bg1},fg=${palette.fg}"
         set -g message-command-style    "bg=${palette.bg1},fg=${palette.fg}"
         set -g mode-style               "bg=${palette.yellow},fg=${palette.bg0}"
+        set -g popup-border-lines       rounded
+        set -g popup-border-style       "fg=${palette.yellow}"
       '';
     };
   };

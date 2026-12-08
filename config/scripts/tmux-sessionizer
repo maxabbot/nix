@@ -5,7 +5,9 @@
 #
 # Candidates: zoxide's directories first (ranked by how often you cd there),
 # then every git repo under ~/Projects plus its first two levels of folders,
-# so a project shows up before you've ever visited it. Shown with ~ for $HOME.
+# so a project shows up before you've ever visited it. Only /etc/nixos and
+# non-hidden folders under $HOME count — zoxide also remembers /, /etc, ~/.ssh.
+# Shown short: ~/Projects/work/smb as "work/smb", the rest of $HOME as ~/….
 set -euo pipefail
 
 candidates() {
@@ -17,23 +19,45 @@ candidates() {
       -o -name .git -prune -printf '%h\n' 2>/dev/null || true
     find "$HOME/Projects" -mindepth 1 -maxdepth 2 -type d -not -name '.*' 2>/dev/null || true
   } | awk -v home="$HOME" '
-      $0 == home || $0 ~ "^/(nix|tmp|proc|run)(/|$)" { next }
+      $0 != "/etc/nixos" && index($0, home "/") != 1 { next }
+      $0 == home "/Projects" || index($0, "/.") { next }
       !seen[$0]++
     ' | while IFS= read -r dir; do
-      if [[ -d $dir ]]; then printf '%s\n' "${dir/#"$HOME"/\~}"; fi
+      [[ -d $dir ]] || continue
+      # shellcheck disable=SC2088 # a literal ~ for display; expand() undoes it
+      case $dir in
+        "$HOME"/Projects/*) printf '%s\n' "${dir#"$HOME"/Projects/}" ;;
+        "$HOME"/*) printf '~/%s\n' "${dir#"$HOME"/}" ;;
+        *) printf '%s\n' "$dir" ;;
+      esac
     done
+}
+
+# The inverse of candidates' display form. The preview below repeats it in
+# fzf's shell (zsh), which can't see this function.
+expand() {
+  case $1 in
+    /*) printf '%s\n' "$1" ;;
+    "~"*) printf '%s\n' "$HOME${1#\~}" ;;
+    *) printf '%s\n' "$HOME/Projects/$1" ;;
+  esac
 }
 
 if [[ $# -eq 1 ]]; then
   selected=$1
 else
+  # Fills the tmux popup (FZF_DEFAULT_OPTS' 40% height and border would
+  # shrink it to a box inside a box), list top-down; the preview moves below
+  # the list in a narrow window. --icons=always: a bare --icons takes the
+  # next argument, the path, as its value.
+  # shellcheck disable=SC2016 # expanded by fzf's preview shell, not here
   selected=$(
-    # shellcheck disable=SC2016 # expanded by fzf's preview shell, not here
     candidates | fzf --prompt="  " --no-multi \
-      --preview='d={}; eza -la --color=always --icons "${d/#\~/$HOME}" 2>/dev/null | head -20' \
-      --preview-window=right:40%:wrap
+      --height=100% --layout=reverse --border=none --scheme=path \
+      --preview='d={}; case $d in /*) ;; "~"*) d=$HOME${d#\~} ;; *) d=$HOME/Projects/$d ;; esac; eza -1a --color=always --icons=always --group-directories-first "$d" 2>/dev/null | head -60' \
+      --preview-window='right,40%,border-left,<100(down,35%,border-top)'
   ) || exit 0
-  selected="${selected/#\~/$HOME}"
+  selected=$(expand "$selected")
 fi
 
 [[ -z "$selected" ]] && exit 0
