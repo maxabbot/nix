@@ -60,6 +60,21 @@ let
       icon = openWebuiLogo;
       url = "http://home-desktop:8080/";
     }
+    # WebHID configurators for the peripherals in keyboards.nix (its udev
+    # rules grant the hidraw access). WebHID permissions are per-origin, so
+    # these are the exact hosts: a trailing-dot launcher.keychron.com. fails
+    # with "This Brand Is Currently Not Supported", and nuphy.io redirects
+    # to www. Generic Papirus icons — Papirus has neither brand.
+    {
+      name = "Keychron Launcher";
+      icon = "input-mouse";
+      url = "https://launcher.keychron.com/";
+    }
+    {
+      name = "NuPhy IO";
+      icon = "input-keyboard";
+      url = "https://www.nuphy.io/";
+    }
   ];
   mkPwa =
     {
