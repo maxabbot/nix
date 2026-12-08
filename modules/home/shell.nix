@@ -207,6 +207,10 @@ in
           # ── Shell functions ───────────────────────────────────────────────────────
           mkcd() { mkdir -p "$1" && cd "$1"; }
 
+          # open a.pdf b.png → each in its default app (xdg-open takes one file);
+          # bare `open` opens the current folder. Output discarded: it's app noise.
+          open() { local f; for f in "''${@:-.}"; do xdg-open "$f" >/dev/null 2>&1; done; }
+
           extract() {
             if [ -f "$1" ]; then
               case "$1" in
