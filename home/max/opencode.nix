@@ -33,6 +33,11 @@ in
         models = {
           "qwen3.5:9b" = ollamaModel "Qwen 3.5 9B";
           "gemma4:12b-it-qat" = ollamaModel "Gemma 4 12B (QAT)";
+          # Abliterated, for authorised pentesting (ollama.nix). The 35B-A3B
+          # MoE is the stronger tool-caller — small models stumble on tool
+          # calls, and agentic recon leans on them — so prefer it over the 9B
+          # here. Runs mostly from RAM, so slower.
+          "huihui_ai/qwen3.5-abliterated:35b-a3b-q8_0" = ollamaModel "Qwen 3.5 35B-A3B abliterated";
         };
       };
       model = "ollama/qwen3.5:9b";

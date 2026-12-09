@@ -27,6 +27,7 @@
     ./luciole.nix
     ./mixxx.nix
     ./packages.nix
+    ./pentest.nix
     ./spicetify.nix
     ./tauon.nix
     ./discord.nix
