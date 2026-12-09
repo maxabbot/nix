@@ -107,6 +107,16 @@ end)
 hl.on("monitor.added", dockKick)
 hl.on("monitor.removed", dockKick)
 
+-- Kando sizes its overlay from the layout it saw at startup; kando-refresh.sh
+-- restarts it once hotplug settles, so the wheel isn't clipped after (un)docking.
+local function kandoRefresh()
+    hl.exec_cmd("bash ~/.config/hypr/scripts/kando-refresh.sh")
+end
+
+hl.on("monitor.added", kandoRefresh)
+hl.on("monitor.removed", kandoRefresh)
+hl.on("monitor.layout_changed", kandoRefresh)
+
 -- An unknown TV gets the fallback rule's preferred mode (often 4K@30) and a
 -- PPI-based auto scale (always 1x on a big panel). tv-fit.sh re-rules it —
 -- best mode at 60 Hz, ~1080p logical — once kanshi has picked its generic
