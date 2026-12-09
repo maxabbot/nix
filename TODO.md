@@ -78,6 +78,11 @@ home-desktop only:
   - [x] framework dock/undock (OK 2026-12-02): both externals light up (`dock-kick.sh` / `tv-fit.sh` now use `lib.sh`), and a newly connected screen gets a wallpaper (`wallpaper-fill.sh`)
   - [x] home-desktop: next `restic-check` / `restic-prune` run still pings healthchecks.io (OK 2026-12-07: start + success pings, 4 min 12 s) (scripts now from `restic-common.nix`)
 - [ ] **Local AI first switch on home-desktop** — Ollama, ComfyUI, opencode (2026-12-02). The first switch needs the CUDA cache passed by hand, then the checks: [`docs/guides/local-ai.md`](docs/guides/local-ai.md). Fill in measured speeds there
+- [ ] **Abliterated pentest models + agent** (added 2026-12-09) — abliterated Qwen 3.5 9B/35B-A3B in `loadModels` (`ollama.nix`), an opencode `pentest` agent and the `inscope` scope guard (`opencode.nix`, `pentest.nix`). Picked from benchmarks, not run yet:
+  - [ ] `git push`, then `nixup` on both hosts (home-desktop pulls ~50 GB; `OLLAMA_HOST=home-desktop ollama list` to watch)
+  - [ ] Try the `pentest` agent (Tab in opencode) against maxabbot.com; confirm active commands prompt and `inscope` gates correctly
+  - [ ] Check tool calling works — if calls come out as raw JSON, it's the Qwen chat-template issue from the Purpleshift benchmark
+  - [ ] Verify this opencode build honours the `bash` pattern-allowlist; if not, set `bash = "ask"` as a plain string
 - [x] **C14: drop the DMS legacy-dir migration** (done 2026-12-07) — on home-desktop, check `~/.config/DankMaterialShell` and `~/.local/state/DankMaterialShell` are symlinks to `dms`; if so, delete `dmsLegacyDirsMove` (and `dmsLegacyDirsLink` unless something still uses the old path) from `modules/home/wm/dms.nix`
 - [x] **B2 Object Lock (AUDIT.md S11)** — tested and on for both buckets 2026-12-02 (Compliance, 30 days)
 - [x] **Delete the Object Lock scratch bucket and its key** — done 2026-12-03 (emptied version by version first; B2 won't delete a bucket with hidden versions left)
