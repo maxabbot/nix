@@ -23,7 +23,6 @@
     ./git.nix
     ./cli.nix
     ./desktop.nix
-    ./kando.nix
     ./lan-mouse.nix
     ./luciole.nix
     ./mixxx.nix

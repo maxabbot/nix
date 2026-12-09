@@ -107,16 +107,6 @@ end)
 hl.on("monitor.added", dockKick)
 hl.on("monitor.removed", dockKick)
 
--- Kando sizes its overlay from the layout it saw at startup; kando-refresh.sh
--- restarts it once hotplug settles, so the wheel isn't clipped after (un)docking.
-local function kandoRefresh()
-    hl.exec_cmd("bash ~/.config/hypr/scripts/kando-refresh.sh")
-end
-
-hl.on("monitor.added", kandoRefresh)
-hl.on("monitor.removed", kandoRefresh)
-hl.on("monitor.layout_changed", kandoRefresh)
-
 -- An unknown TV gets the fallback rule's preferred mode (often 4K@30) and a
 -- PPI-based auto scale (always 1x on a big panel). tv-fit.sh re-rules it —
 -- best mode at 60 Hz, ~1080p logical — once kanshi has picked its generic
@@ -356,23 +346,6 @@ hl.window_rule({ match = { title = "Picture-in-Picture" }, float = true })
 -- without a parent, so they'd open at the monitor's top-left under the bar.
 hl.window_rule({ match = { class = "DesktopEditors" }, float = true, center = true })
 
--- Kando (home/max/kando.nix): the pie menu draws in a transparent fullscreen
--- overlay window, which must float, pin and skip blur/borders/animation or it
--- tiles like a normal window. Rule from upstream's Hyprland install notes.
-hl.window_rule({
-    name        = "kando",
-    match       = { class = "menu\\.kando\\.Kando", title = "Kando Menu" },
-    float       = true,
-    pin         = true,
-    move        = "0 0",
-    size        = "100% 100%",
-    rounding    = 0,
-    border_size = 0,
-    no_blur     = true,
-    opaque      = true,
-    no_anim     = true,
-})
-
 -- DMS Settings as a dropdown: pinned under the bar at the top right, sliding
 -- down out of it. The QML half (no drag/maximise, close once focus leaves DMS)
 -- is patched in modules/home/wm/dms.nix. Static rules suffice: DMS
@@ -445,9 +418,6 @@ hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(app("luciole")),            
 hl.bind(mainMod .. " + B",          hl.dsp.exec_cmd(app(apps.browser)),               { description = "Browser" })
 -- DMS launcher: apps, file search, nix run, window switcher
 hl.bind(mainMod .. " + D",          hl.dsp.exec_cmd("dms ipc launcher toggle"),       { description = "Launcher" })
--- Kando's global shortcuts: "apps" / "system" are the menus' shortcutIDs in home/max/kando.nix.
-hl.bind(mainMod .. " + A",          hl.dsp.global("menu.kando.Kando:apps"),          { description = "App wheel (Kando)" })
-hl.bind(mainMod .. " + SHIFT + A",  hl.dsp.global("menu.kando.Kando:system"),        { description = "System wheel (Kando)" })
 -- cava audio visualiser — opens on workspace 4 without stealing focus
 hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("[workspace 4 silent] " .. app("kitty --class cava -e cava")), { description = "Cava visualiser" })
 
