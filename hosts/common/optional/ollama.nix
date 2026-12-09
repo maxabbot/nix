@@ -38,6 +38,13 @@
       # plain `12b` tag (a post-hoc Q4_K_M): the int4 loss was trained out, so
       # near-bf16 quality at 7.2 GB against 8.0.
       "gemma4:12b-it-qat"
+      # Pentesting: abliterated (refusal direction removed) Qwen 3.5. Q8, not
+      # Q4: in Purpleshift's local pentest benchmark (May 2026, stock models)
+      # the 9B found 5/5 vulns at Q8, 4/5 at Q4. The 9B (10.7 GB) slightly
+      # spills past 12 GB VRAM with 32k context; the 35B-A3B MoE (38.7 GB,
+      # ~3B active) runs mostly from RAM — slower, stronger.
+      "huihui_ai/qwen3.5-abliterated:9b-q8_0"
+      "huihui_ai/qwen3.5-abliterated:35b-a3b-q8_0"
     ];
     environmentVariables = {
       # Ollama's default context is 4k tokens, which a coding agent's system
