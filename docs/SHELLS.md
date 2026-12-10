@@ -332,8 +332,8 @@ Every plugin but the two local tiles (`keybindsTile`, `lanMouseTile`) comes
 from the `dms-plugin-registry` input's Nix package set.
 `dankHyprlandWindows` is patched to pass windows through `hl.get_window()`. `nixMonitor`'s pill (unused, as above) is patched to show the NixOS snowflake (and a status icon
 when update checking is on — it is off here, with generations and store size,
-via `plugin_settings.json`). `nixMonitor` reads its commands from
-`plugins/NixMonitor/config.json`, which is built into the plugin directory.
+via `plugin_settings.json`). `nixMonitor` reads its commands from a store
+`config.json` (patched in: upstream hardcodes the pre-2.0 `DankMaterialShell/` path).
 
 Plugin popouts are patched to keep their content loaded after the first open.
 Upstream rebuilds a plugin's popout on every click and then resizes the surface

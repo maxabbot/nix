@@ -245,8 +245,9 @@ let
         }
     }'';
 
-  # Nix Monitor reads its commands from config.json inside its own directory
-  # (hardcoded to plugins/NixMonitor/), so the file ships with the plugin.
+  # Nix Monitor reads its commands from a config.json whose path it hardcodes
+  # under DMS 1.x's ~/.config/DankMaterialShell/ — gone since the 2.0 rename,
+  # so it silently fell back to defaults. Patched to read this store file.
   # Rebuild and GC mirror NixPanel: `nh os switch`, and `nh clean user` —
   # system generations are pruned by the weekly nh clean timer, not from the
   # bar. The store size sums narSize over every valid path (~7s, every 5 min):
@@ -302,8 +303,9 @@ let
   # passes the GC threshold or nixpkgs is ahead, and opens upstream's own
   # popout (minus its close button) as the detail page.
   nixMonitor = patchPlugin "nixMonitor" ''
-    cp ${nixMonitorConfig} $out/config.json
     substituteInPlace $out/NixMonitor.qml \
+      --replace-fail 'Quickshell.env("HOME") + "/.config/DankMaterialShell/plugins/NixMonitor/config.json"' \
+                     '"${nixMonitorConfig}"' \
       --replace-fail 'DankIcon {
                     name: "inventory_2"
                     size: root.iconSize
